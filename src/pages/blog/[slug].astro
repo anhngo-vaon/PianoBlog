@@ -1,5 +1,11 @@
 ---
-import { decodeSlug, getEmDashCollection, getEmDashEntry, getSeoMeta } from "emdash";
+import {
+	decodeSlug,
+	getEmDashCollection,
+	getEmDashEntry,
+	getSeoMeta,
+	getSiteSettingsWithCacheHint,
+} from "emdash";
 import { PortableText } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
 import Media from "../../components/Media.astro";
@@ -25,9 +31,15 @@ const previous = index >= 0 ? allPosts[index + 1] : undefined;
 
 const publishedAt = toDate(post.data.date);
 
+const settingsResult = await getSiteSettingsWithCacheHint();
+if (Astro.cache?.enabled) Astro.cache.set(settingsResult.cacheHint);
+const settings = settingsResult.data;
+const siteUrl = settings?.url || Astro.url.origin;
 const seo = getSeoMeta(post, {
-	siteTitle: "ピアノプライマリー",
-	siteUrl: Astro.url.origin,
+	siteTitle: settings?.title ?? "ピアノプライマリー",
+	siteUrl,
+	titleSeparator: settings?.seo?.titleSeparator,
+	defaultOgImage: settings?.seo?.defaultOgImage?.url,
 	path: `/blog/${post.id}`,
 });
 
@@ -44,6 +56,8 @@ const art = (post.data.art || "rose") as
 	title={seo.title || post.data.title}
 	description={seo.description || post.data.excerpt}
 	type="article"
+	image={seo.ogImage || post.data.featured_image?.src || null}
+	canonical={seo.canonical}
 	publishedTime={publishedAt?.toISOString()}
 	content={{ collection: "posts", id: post.data.id, slug }}
 >

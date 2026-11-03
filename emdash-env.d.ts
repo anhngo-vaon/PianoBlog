@@ -20,36 +20,6 @@ export interface Faq {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
-export interface FlamingoContact {
-  id: string;
-  slug: string | null;
-  status: string;
-  title: string;
-  content?: PortableTextBlock[];
-  excerpt?: string;
-  createdAt: Date;
-  updatedAt: Date;
-  publishedAt: Date | null;
-  byline?: BylineSummary | null;
-  bylines?: ContentBylineCredit[];
-  terms?: Record<string, TaxonomyTerm[]>;
-}
-
-export interface FlamingoInbound {
-  id: string;
-  slug: string | null;
-  status: string;
-  title: string;
-  content?: PortableTextBlock[];
-  excerpt?: string;
-  createdAt: Date;
-  updatedAt: Date;
-  publishedAt: Date | null;
-  byline?: BylineSummary | null;
-  bylines?: ContentBylineCredit[];
-  terms?: Record<string, TaxonomyTerm[]>;
-}
-
 export interface Gallery {
   id: string;
   slug: string | null;
@@ -168,26 +138,9 @@ export interface Schedule {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
-export interface Wpcf7ContactForm {
-  id: string;
-  slug: string | null;
-  status: string;
-  title: string;
-  content?: PortableTextBlock[];
-  excerpt?: string;
-  createdAt: Date;
-  updatedAt: Date;
-  publishedAt: Date | null;
-  byline?: BylineSummary | null;
-  bylines?: ContentBylineCredit[];
-  terms?: Record<string, TaxonomyTerm[]>;
-}
-
 declare module "emdash" {
   interface EmDashCollections {
     faqs: Faq;
-    flamingo_contact: FlamingoContact;
-    flamingo_inbound: FlamingoInbound;
     gallery: Gallery;
     lesson: Lesson;
     lessons: Lesson2;
@@ -195,6 +148,5 @@ declare module "emdash" {
     pages: Page;
     posts: Post;
     schedule: Schedule;
-    wpcf7_contact_form: Wpcf7ContactForm;
   }
 }

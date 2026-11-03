@@ -10,3 +10,6 @@ data.db-*
 .env
 .env.*
 !.env.example
+
+# Local database backups (may contain PII)
+.backups/

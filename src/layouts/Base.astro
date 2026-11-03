@@ -41,9 +41,11 @@ if (Astro.cache?.enabled) {
 }
 
 const siteTitle = settingsResult.data?.title || "ピアノプライマリー";
+const siteUrl = (settingsResult.data?.url || Astro.url.origin).replace(/\/$/, "");
+const titleSeparator = settingsResult.data?.seo?.titleSeparator ?? "｜";
 const fullTitle = title.includes(siteTitle)
 	? title
-	: `${title}｜${siteTitle}`;
+	: `${title}${titleSeparator}${siteTitle}`;
 
 const navItems = (menuResult.data?.items ?? []).map((item) => ({
 	label: item.label,
@@ -65,6 +67,18 @@ const infoItems = [
 	{ label: "お問い合わせ", url: "/contact" },
 ];
 
+// Canonical defaults to the current path so every page has one. Pages that
+// are explicitly noindex (the 404) opt out. Images are made absolute because
+// og:image and Twitter cards require a full URL.
+const isNoIndex = robots?.includes("noindex") ?? false;
+const canonicalUrl =
+	canonical ?? (isNoIndex ? undefined : `${siteUrl}${Astro.url.pathname}`);
+const absoluteImage = image
+	? /^(https?:)?\/\//.test(image) || image.startsWith("data:")
+		? image
+		: `${siteUrl}${image.startsWith("/") ? "" : "/"}${image}`
+	: undefined;
+
 const pageCtx = createPublicPageContext({
 	Astro,
 	kind: content ? "content" : "custom",
@@ -72,15 +86,16 @@ const pageCtx = createPublicPageContext({
 	title: fullTitle,
 	pageTitle: title,
 	description: description ?? undefined,
-	canonical: canonical ?? undefined,
-	image: image ?? undefined,
+	canonical: canonicalUrl,
+	image: absoluteImage,
 	content,
-	seo: { ogImage: image ?? undefined, robots: robots ?? undefined },
+	seo: { ogImage: absoluteImage, robots: robots ?? undefined },
 	articleMeta: {
 		publishedTime: publishedTime ?? undefined,
 		modifiedTime: modifiedTime ?? undefined,
 	},
 	siteName: siteTitle,
+	siteUrl,
 });
 
 const TRAILING_SLASH = /\/$/;
@@ -109,7 +124,6 @@ const year = new Date().getFullYear();
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{fullTitle}</title>
-		{description && <meta name="description" content={description} />}
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

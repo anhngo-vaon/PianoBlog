@@ -1,4 +1,4 @@
-# Piano Primary — website tái tạo
+# Piano Primary 
 
 Website lớp học piano (tiếng Nhật) dựng lại theo phong cách của site tham chiếu
 `https://piano-blog.vaon.cloud/`: tông giấy ấm, hồng phấn và rượu vang, font
