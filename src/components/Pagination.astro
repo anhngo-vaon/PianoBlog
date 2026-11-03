@@ -1,0 +1,28 @@
+---
+interface Props {
+	basePath: string;
+	cursor?: string;
+	nextCursor?: string;
+}
+
+const { basePath, cursor, nextCursor } = Astro.props;
+---
+
+<nav class="pagination" aria-label="ページ送り">
+	<div class="pagination__links">
+		{
+			cursor && (
+				<a href={basePath} rel="prev">
+					← 最初のページ
+				</a>
+			)
+		}
+		{
+			nextCursor && (
+				<a href={`${basePath}?cursor=${encodeURIComponent(nextCursor)}`} rel="next">
+					次のページ →
+				</a>
+			)
+		}
+	</div>
+</nav>

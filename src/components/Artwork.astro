@@ -1,0 +1,19 @@
+---
+interface Props {
+	variant?: "rose" | "blush" | "wine" | "sand" | "taupe" | "mauve";
+	size?: "default" | "small" | "wide";
+	class?: string;
+}
+
+const { variant = "rose", size = "default", class: className } = Astro.props;
+---
+
+<div
+	class:list={[
+		"art",
+		`art--${variant}`,
+		size !== "default" && `art--${size}`,
+		className,
+	]}
+	aria-hidden="true"
+></div>

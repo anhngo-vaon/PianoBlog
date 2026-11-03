@@ -1,0 +1,14 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+---
+
+<Base title="ページが見つかりません" robots="noindex">
+	<PageHeader eyebrow="404" title="ページが見つかりません" lead="お探しのページは移動または削除された可能性があります。" />
+	<div class="wrap content-none">
+		<div class="content-none__links">
+			<a class="btn btn-primary" href="/">トップページへ</a>
+			<a class="btn btn-outline" href="/blog">ブログを見る</a>
+		</div>
+	</div>
+</Base>

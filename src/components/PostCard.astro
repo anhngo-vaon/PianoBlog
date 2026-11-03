@@ -1,0 +1,61 @@
+---
+import Media from "./Media.astro";
+import { formatDate } from "../utils/format";
+
+interface PostLike {
+	id: string;
+	data: {
+		title: string;
+		date?: Date | string | null;
+		excerpt?: string | null;
+		art?: string | null;
+		featured_image?: {
+			id: string;
+			src?: string;
+			alt?: string;
+			width?: number;
+			height?: number;
+		} | null;
+	};
+}
+
+interface Props {
+	post: PostLike;
+	category?: { slug: string; label: string } | null;
+	showExcerpt?: boolean;
+}
+
+const { post, category, showExcerpt = false } = Astro.props;
+const href = `/blog/${post.id}`;
+const art = (post.data.art || "rose") as
+	| "rose"
+	| "blush"
+	| "wine"
+	| "sand"
+	| "taupe"
+	| "mauve";
+---
+
+<article class="post-card">
+	<a class="post-card__media" href={href} tabindex="-1" aria-hidden="true">
+		<Media image={post.data.featured_image} variant={art} />
+	</a>
+	<div class="post-card__body">
+		<span class="post-date post-card__date">{formatDate(post.data.date)}</span>
+		<h2 class="post-card__title">
+			<a href={href}>{post.data.title}</a>
+		</h2>
+		{showExcerpt && post.data.excerpt && (
+			<p class="post-card__excerpt">{post.data.excerpt}</p>
+		)}
+		{
+			category && (
+				<div class="post-card__tag">
+					<a class="tag-chip" href={`/category/${category.slug}`}>
+						{category.label}
+					</a>
+				</div>
+			)
+		}
+	</div>
+</article>

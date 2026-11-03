@@ -1,0 +1,54 @@
+---
+import Base from "../layouts/Base.astro";
+import Artwork from "../components/Artwork.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+
+const rooms = [
+	{ caption: "レッスン室", art: "rose" as const },
+	{ caption: "グランドピアノ", art: "mauve" as const },
+	{ caption: "リトミックのスペース", art: "blush" as const },
+];
+---
+
+<Base
+	title="教室と講師のご紹介"
+	description="ピアノプライマリーの教室と講師のご紹介。ヤマハ講師資格のある先生がグランドピアノでレッスンを行います。"
+>
+	<PageHeader eyebrow="ABOUT" title="教室と講師のご紹介" />
+	<Breadcrumbs items={[{ label: "教室と講師のご紹介" }]} />
+
+	<section class="wrap teacher" aria-labelledby="teacher-name">
+			<div class="teacher__media">
+				<Artwork variant="sand" />
+			</div>
+			<div>
+				<p class="teacher__label">講師</p>
+				<h2 class="teacher__name" id="teacher-name">お名前（要ヒアリング）</h2>
+				<p class="teacher__sub">Yamaha certified instructor</p>
+				<div class="teacher__bio">
+					<p>
+						現役・元ヤマハ講師４人による、明るく元気なピアノ教室です。ヤマハ講師資格のある先生によるレッスンを、グランドピアノで受けられます。ソルフェージュを中心に、聴く力・歌う力・弾く力をバランスよく育てます。
+					</p>
+					<p>
+						個人レッスンの他、リトミック教室、幼児グループレッスン（4人まで）、大人のレッスンがあります。ピアノが全く初めての方も歓迎です。
+					</p>
+				</div>
+			</div>
+	</section>
+
+	<section class="wrap room-gallery" aria-label="教室の写真">
+			<div class="room-gallery__grid">
+				{
+					rooms.map((room) => (
+						<figure class="room-gallery__item">
+							<div class="room-gallery__media">
+								<Artwork variant={room.art} />
+							</div>
+							<figcaption>{room.caption}</figcaption>
+						</figure>
+					))
+				}
+			</div>
+	</section>
+</Base>

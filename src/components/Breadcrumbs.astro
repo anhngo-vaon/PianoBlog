@@ -1,0 +1,33 @@
+---
+interface Item {
+	label: string;
+	href?: string;
+}
+
+interface Props {
+	items: Item[];
+}
+
+const { items } = Astro.props;
+const lastIndex = items.length - 1;
+---
+
+<div class="wrap">
+	<nav class="breadcrumbs" aria-label="パンくずリスト">
+		<a href="/">HOME</a>
+		{
+			items.map((item, index) => (
+				<>
+					<span class="separator" aria-hidden="true">・</span>
+					{index === lastIndex || !item.href ? (
+						<span class={index === lastIndex ? "last" : undefined} aria-current={index === lastIndex ? "page" : undefined}>
+							{item.label}
+						</span>
+					) : (
+						<a href={item.href}>{item.label}</a>
+					)}
+				</>
+			))
+		}
+	</nav>
+</div>

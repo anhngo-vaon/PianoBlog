@@ -1,0 +1,31 @@
+---
+import { Image } from "emdash/ui";
+import Artwork from "./Artwork.astro";
+
+interface Props {
+	image?: {
+		id: string;
+		src?: string;
+		alt?: string;
+		width?: number;
+		height?: number;
+	} | null;
+	variant?: "rose" | "blush" | "wine" | "sand" | "taupe" | "mauve";
+	size?: "default" | "small" | "wide";
+	alt?: string;
+	class?: string;
+}
+
+const { image, variant = "rose", size = "default", alt, class: className } =
+	Astro.props;
+
+const hasImage = Boolean(image && (image.id || image.src));
+---
+
+{
+	hasImage ? (
+		<Image image={image} alt={alt} class={className} />
+	) : (
+		<Artwork variant={variant} size={size} class={className} />
+	)
+}

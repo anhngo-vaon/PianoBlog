@@ -1,0 +1,218 @@
+---
+import { getEmDashCollection, getTermsForEntries } from "emdash";
+import Base from "../layouts/Base.astro";
+import Artwork from "../components/Artwork.astro";
+import Media from "../components/Media.astro";
+import PostCard from "../components/PostCard.astro";
+
+const [
+	{ entries: lessons, cacheHint: lessonsHint },
+	{ entries: posts, cacheHint: postsHint },
+] = await Promise.all([
+	getEmDashCollection("lessons", {
+		orderBy: { order: "asc" },
+		limit: 4,
+	}),
+	getEmDashCollection("posts", {
+		orderBy: { date: "desc" },
+		limit: 3,
+	}),
+]);
+
+if (Astro.cache?.enabled) {
+	Astro.cache.set(lessonsHint);
+	Astro.cache.set(postsHint);
+}
+
+const termsByPost = await getTermsForEntries(
+	"posts",
+	posts.map((post) => post.data.id),
+	"category",
+);
+
+function categoryOf(post: (typeof posts)[number]) {
+	const term = termsByPost.get(post.data.id)?.[0];
+	return term ? { slug: term.slug, label: term.label } : null;
+}
+
+const points = [
+	{
+		num: "01",
+		title: "ヤマハ講師資格のある先生",
+		text: "音楽の資格を持つ先生のレッスンを、グランドピアノで受けられます。",
+	},
+	{
+		num: "02",
+		title: "ソルフェージュを中心に",
+		text: "聴く力、歌う力、弾く力を育て、楽しく音楽を楽しめるようお手伝いいたします。",
+	},
+	{
+		num: "03",
+		title: "0歳から大人まで",
+		text: "親子リトミック教室、幼児グループレッスン（4名まで）、大人のレッスンがあります。",
+	},
+];
+---
+
+<Base
+	title="ピアノプライマリー｜武蔵小杉のピアノ教室"
+	description="川崎市中原区宮内のピアノ・エレクトロン教室。0歳からのリトミック、幼児グループ、個人ピアノ、大人のレッスン。ヤマハ講師資格のある先生がグランドピアノで指導します。"
+>
+	<section class="hero">
+		<div class="wrap hero__grid">
+			<div class="hero__copy">
+				<p class="hero__eyebrow">川崎市中原区・武蔵小杉近辺</p>
+				<h1 class="hero__title">
+					聴く力、歌う力、<br />弾く力を育てる<br />ピアノ教室
+				</h1>
+				<p class="hero__lead">
+					ソルフェージュを中心に聴く力、歌う力、弾く力を育み、楽しく音楽を楽しめるようお手伝いいたします。ヤマハ講師資格のある先生によるレッスンをグランドピアノで受けられます。
+				</p>
+				<div class="hero__actions">
+					<a class="btn btn-primary btn--lg" href="/trial">体験レッスン申込</a>
+					<a class="btn btn-outline btn--lg" href="/lessons">レッスンと料金</a>
+				</div>
+			</div>
+			<div class="hero__media">
+				<div class="hero__img hero__img--main">
+	<img
+		src="/_emdash/api/media/file/01M62TMRSZDMJDZ9DQHTVP5N0G.webp"
+		alt="ピアノレッスンの様子"
+		width="960"
+		height="1200"
+		loading="eager"
+		fetchpriority="high"
+	/>
+</div>
+				<div class="hero__img hero__img--small">
+					<img
+		src="/_emdash/api/media/file/01M62TMSHSV0E0EZ8J76200TCP.webp"
+		alt="ピアノレッスンの様子"
+		width="960"
+		height="1200"
+		loading="eager"
+		fetchpriority="high"
+	/>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="section--tight">
+		<div class="wrap points__grid">
+			{
+				points.map((point) => (
+					<div class="point">
+						<p class="point__num">{point.num}</p>
+						<h2 class="point__title">{point.title}</h2>
+						<p class="point__text">{point.text}</p>
+					</div>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="section lessons-home">
+		<div class="wrap">
+			<div class="section-row">
+				<div class="section-row__head">
+					<p class="eyebrow">LESSON</p>
+					<h2 class="section-head__title">レッスンと料金</h2>
+				</div>
+				<a class="text-link" href="/lessons">すべてのコースを見る</a>
+			</div>
+
+			<div class="lesson-grid">
+				{
+					lessons.map((lesson) => (
+						<a class="lesson-card" href="/lessons">
+							<div class="lesson-card__media">
+								<Media image={lesson.data.image} variant={(lesson.data.art as any) || "rose"} />
+							</div>
+							<div class="lesson-card__body">
+								<p class="lesson-card__target">{lesson.data.target}</p>
+								<h3 class="lesson-card__title">{lesson.data.title}</h3>
+								<p class="lesson-card__price">{lesson.data.price}</p>
+								<p class="lesson-card__unit">{lesson.data.unit}</p>
+							</div>
+						</a>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="club">
+		<div class="wrap club__grid">
+			<div class="club__media">
+				<Artwork variant="wine" />
+			</div>
+			<div class="club__body">
+				<p class="eyebrow">PRIMARY CLUB</p>
+				<h2 class="club__title">幼児音楽クラブ<br />「プライマリークラブ」</h2>
+				<p class="club__lead">
+					0〜3歳（未就園児）のお子さまに向けて、様々な要素を含む音楽のレッスンを行なっています。親子で一緒に取り組みます。お子さまの成長を感じていただける内容です。
+				</p>
+
+				<div class="club__items">
+					<div class="club__item">
+						<h3 class="club__item-title">1 音感</h3>
+						<p class="club__item-text">
+							美しいお歌をきいたり、ピアノの音を聞いたりすることで、音感を育てます。
+						</p>
+					</div>
+					<div class="club__item">
+						<h3 class="club__item-title">2 運動</h3>
+						<p class="club__item-text">
+							手を叩いたり、体を動かすリトミックです。リズムを感じ、体を動かすことを覚えます。
+						</p>
+					</div>
+					<div class="club__item">
+						<h3 class="club__item-title">3 知育</h3>
+						<p class="club__item-text">
+							数字や言葉を学ぶ、想像力や知育の時間があります。学びに向かう姿勢を育てます。
+						</p>
+					</div>
+					<div class="club__item">
+						<h3 class="club__item-title">4 社会性と協調性</h3>
+						<p class="club__item-text">
+							お返事をしたり、ごっこ遊びを通して、お友だちとの関わりを学びます。
+						</p>
+					</div>
+				</div>
+
+				<div class="club__box">
+					<div>
+						<p class="club__box-label">レッスン曜日と時間</p>
+						<p class="club__box-value">水曜日 10:00〜（45分間）</p>
+					</div>
+					<div>
+						<p class="club__box-label">料金</p>
+						<p class="club__box-value">¥3500／3回・1ヶ月</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="wrap">
+			<div class="section-head section-head--center">
+				<p class="eyebrow">BLOG</p>
+				<h2 class="section-head__title">教室からのお知らせ</h2>
+			</div>
+
+			<div class="post-grid">
+				{
+					posts.map((post) => (
+						<PostCard post={post} category={categoryOf(post)} />
+					))
+				}
+			</div>
+
+			<p class="posts-latest__more">
+				<a class="btn btn-outline" href="/blog">すべての記事を見る</a>
+			</p>
+		</div>
+	</section>
+</Base>

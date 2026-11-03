@@ -1,0 +1,56 @@
+---
+import { getEmDashCollection } from "emdash";
+import Base from "../layouts/Base.astro";
+import Media from "../components/Media.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+
+const { entries: lessons, cacheHint } = await getEmDashCollection("lessons", {
+	orderBy: { order: "asc" },
+});
+
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+---
+
+<Base
+	title="レッスンと料金"
+	description="ピアノプライマリーのレッスンコースと料金。親子リトミック、幼児グループ、個人ピアノ、大人のピアノレッスンをご用意しています。"
+>
+	<PageHeader eyebrow="LESSON & PRICE" title="レッスンと料金" />
+	<Breadcrumbs items={[{ label: "レッスンと料金" }]} />
+
+	<div class="wrap lessons-list">
+		{
+			lessons.map((lesson) => (
+				<article class="lesson-row">
+					<div class="lesson-row__media">
+						<Media image={lesson.data.image} variant={(lesson.data.art as any) || "rose"} />
+					</div>
+					<div>
+						<p class="lesson-row__target">{lesson.data.target}</p>
+						<h2 class="lesson-row__title">{lesson.data.title}</h2>
+						<div class="lesson-row__text">
+							<p>{lesson.data.description}</p>
+						</div>
+						<div class="lesson-row__meta">
+							<div>
+								<p class="lesson-row__label">料金</p>
+								<p class="lesson-row__price">{lesson.data.price}</p>
+							</div>
+							<div>
+								<p class="lesson-row__label">回数・時間</p>
+								<p class="lesson-row__unit">{lesson.data.unit}</p>
+							</div>
+							<a class="btn btn-primary lesson-row__cta" href="/trial">
+								このコースを体験
+							</a>
+						</div>
+						{lesson.data.note && (
+							<p class="lesson-row__note">{lesson.data.note}</p>
+						)}
+					</div>
+				</article>
+			))
+		}
+	</div>
+</Base>

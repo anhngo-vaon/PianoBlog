@@ -1,0 +1,80 @@
+---
+import {
+	getEmDashCollection,
+	getTaxonomyTermsWithCacheHint,
+	getTermsForEntries,
+} from "emdash";
+import Base from "../../layouts/Base.astro";
+import PostCard from "../../components/PostCard.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import Pagination from "../../components/Pagination.astro";
+
+const cursor = Astro.url.searchParams.get("cursor") || undefined;
+
+const [termsResult, postsResult] = await Promise.all([
+	getTaxonomyTermsWithCacheHint("category", { includeCounts: false }),
+	getEmDashCollection("posts", {
+		orderBy: { date: "desc" },
+		limit: 9,
+		cursor,
+	}),
+]);
+
+const { entries: posts, cacheHint, nextCursor } = postsResult;
+
+if (Astro.cache?.enabled) {
+	Astro.cache.set(termsResult.cacheHint);
+	Astro.cache.set(cacheHint);
+}
+
+const termsByPost = await getTermsForEntries(
+	"posts",
+	posts.map((post) => post.data.id),
+	"category",
+);
+
+function categoryOf(post: (typeof posts)[number]) {
+	const term = termsByPost.get(post.data.id)?.[0];
+	return term ? { slug: term.slug, label: term.label } : null;
+}
+---
+
+<Base
+	title="教室からのお知らせ"
+	description="ピアノプライマリーのブログ。レッスンの様子、イベント、発表会などのお知らせをお届けします。"
+>
+	<PageHeader eyebrow="BLOG" title="教室からのお知らせ" />
+	<Breadcrumbs items={[{ label: "ブログ" }]} />
+
+	<div class="wrap blog-index">
+		<nav class="chips category-chips" aria-label="カテゴリー">
+			<a class="chip is-active" href="/blog" aria-current="page">すべて</a>
+			{
+				termsResult.data.map((term) => (
+					<a class="chip" href={`/category/${term.slug}`}>
+						{term.label}
+					</a>
+				))
+			}
+		</nav>
+
+		{
+			posts.length > 0 ? (
+				<>
+					<div class="post-grid">
+						{posts.map((post) => (
+							<PostCard post={post} category={categoryOf(post)} />
+						))}
+					</div>
+				</>
+			) : (
+				<div class="content-none">
+					<p class="content-none__text">まだ記事がありません。</p>
+				</div>
+			)
+		}
+
+		<Pagination basePath="/blog" cursor={cursor} nextCursor={nextCursor} />
+	</div>
+</Base>

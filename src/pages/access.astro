@@ -1,0 +1,32 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+---
+
+<Base
+	title="アクセス"
+	description="ピアノプライマリーへのアクセス。川崎市中原区宮内2-15-15、武蔵小杉駅からバスで10分程度、駐車場あり。"
+>
+	<PageHeader eyebrow="ACCESS" title="アクセス" />
+	<Breadcrumbs items={[{ label: "アクセス" }]} />
+
+	<div class="wrap access">
+		<div class="access__map" role="img" aria-label="地図（準備中）">
+			<p class="access__map-pending">地図は準備中です。</p>
+		</div>
+		<div>
+			<p class="teacher__label">ピアノプライマリー</p>
+			<address class="nap nap--full">
+				<span class="nap__address">川崎市中原区宮内2-15-15</span>
+				<span>武蔵小杉駅からバスで10分程度。駐車場あり。</span>
+			</address>
+			<div class="access__content">
+				<p>
+					武蔵小杉駅からバスでお越しください。お車でお越しの方は駐車場をご利用いただけます。場所が分からない場合はお気軽にお問い合わせください。
+				</p>
+			</div>
+			<a class="btn btn-primary access__cta" href="/trial">体験レッスンをお申し込み</a>
+		</div>
+	</div>
+</Base>

@@ -1,0 +1,101 @@
+---
+import { decodeSlug, getEmDashCollection, getEmDashEntry, getSeoMeta } from "emdash";
+import { PortableText } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+import Media from "../../components/Media.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { formatDate, toDate } from "../../utils/format";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const { entry: post, cacheHint } = await getEmDashEntry("posts", slug);
+if (!post) return Astro.rewrite("/404");
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const category = post.data.terms?.category?.[0] ?? null;
+
+const { entries: allPosts } = await getEmDashCollection("posts", {
+	orderBy: { date: "desc" },
+	limit: 200,
+});
+const index = allPosts.findIndex((item) => item.id === post.id);
+const previous = index >= 0 ? allPosts[index + 1] : undefined;
+
+const publishedAt = toDate(post.data.date);
+
+const seo = getSeoMeta(post, {
+	siteTitle: "ピアノプライマリー",
+	siteUrl: Astro.url.origin,
+	path: `/blog/${post.id}`,
+});
+
+const art = (post.data.art || "rose") as
+	| "rose"
+	| "blush"
+	| "wine"
+	| "sand"
+	| "taupe"
+	| "mauve";
+---
+
+<Base
+	title={seo.title || post.data.title}
+	description={seo.description || post.data.excerpt}
+	type="article"
+	publishedTime={publishedAt?.toISOString()}
+	content={{ collection: "posts", id: post.data.id, slug }}
+>
+	<PageHeader
+		eyebrow={category?.label ?? "BLOG"}
+		title={post.data.title}
+		meta={formatDate(post.data.date)}
+	/>
+	<Breadcrumbs
+		items={[
+			{ label: "ブログ", href: "/blog" },
+			...(category
+				? [{ label: category.label, href: `/category/${category.slug}` }]
+				: []),
+			{ label: post.data.title },
+		]}
+	/>
+
+	<article class="wrap single-post__inner">
+		<div class="single-post__media">
+			<Media image={post.data.featured_image} variant={art} />
+		</div>
+
+		<div class="entry-content">
+			<PortableText value={post.data.content} />
+		</div>
+
+		{
+			category && (
+				<div class="single-post__chips">
+					<a class="tag-chip" href={`/category/${category.slug}`}>
+						{category.label}
+					</a>
+				</div>
+			)
+		}
+
+		{
+			previous && (
+				<nav class="post-nav" aria-label="前後の記事">
+					<div class="post-nav__links">
+						<a href={`/blog/${previous.id}`}>
+							<span class="post-nav__label">前の記事</span>
+							<span class="post-nav__title">{previous.data.title}</span>
+						</a>
+					</div>
+				</nav>
+			)
+		}
+
+		<p class="single-post__back">
+			<a class="btn btn-outline" href="/blog">記事一覧へ</a>
+		</p>
+	</article>
+</Base>

@@ -1,0 +1,17 @@
+---
+interface Props {
+	eyebrow?: string;
+	title: string;
+	lead?: string | null;
+	meta?: string | null;
+}
+
+const { eyebrow, title, lead, meta } = Astro.props;
+---
+
+<header class="page-header">
+	{eyebrow && <p class="eyebrow">{eyebrow}</p>}
+	<h1 class="page-header__title">{title}</h1>
+	{lead && <p class="page-header__lead">{lead}</p>}
+	{meta && <p class="page-header__meta">{meta}</p>}
+</header>

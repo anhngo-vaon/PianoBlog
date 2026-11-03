@@ -1,0 +1,105 @@
+---
+import {
+	decodeSlug,
+	getEmDashCollection,
+	getTaxonomyTermsWithCacheHint,
+	getTermsForEntries,
+} from "emdash";
+import Base from "../../layouts/Base.astro";
+import PostCard from "../../components/PostCard.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import Pagination from "../../components/Pagination.astro";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const termsResult = await getTaxonomyTermsWithCacheHint("category", {
+	includeCounts: false,
+});
+const term = termsResult.data.find((item) => item.slug === slug);
+if (!term) return Astro.rewrite("/404");
+
+const cursor = Astro.url.searchParams.get("cursor") || undefined;
+const { entries: posts, cacheHint, nextCursor } = await getEmDashCollection(
+	"posts",
+	{
+		where: { category: term.slug },
+		orderBy: { date: "desc" },
+		limit: 9,
+		cursor,
+	},
+);
+
+if (Astro.cache?.enabled) {
+	Astro.cache.set(termsResult.cacheHint);
+	Astro.cache.set(cacheHint);
+}
+
+const termsByPost = await getTermsForEntries(
+	"posts",
+	posts.map((post) => post.data.id),
+	"category",
+);
+---
+
+<Base
+	title={`${term.label}の記事`}
+	description={`${term.label}の記事一覧です。`}
+>
+	<PageHeader eyebrow="CATEGORY" title={term.label} />
+	<Breadcrumbs
+		items={[
+			{ label: "ブログ", href: "/blog" },
+			{ label: term.label },
+		]}
+	/>
+
+	<div class="wrap blog-index">
+		<nav class="chips category-chips" aria-label="カテゴリー">
+			<a class="chip" href="/blog">すべて</a>
+			{
+				termsResult.data.map((item) => (
+					<a
+						class:list={["chip", item.slug === term.slug && "is-active"]}
+						href={`/category/${item.slug}`}
+						aria-current={item.slug === term.slug ? "page" : undefined}
+					>
+						{item.label}
+					</a>
+				))
+			}
+		</nav>
+
+		{
+			posts.length > 0 ? (
+				<div class="post-grid">
+					{posts.map((post) => (
+						<PostCard
+							post={post}
+							category={{
+								slug:
+									termsByPost.get(post.data.id)?.[0]?.slug ?? term.slug,
+								label:
+									termsByPost.get(post.data.id)?.[0]?.label ?? term.label,
+							}}
+						/>
+					))}
+				</div>
+			) : (
+				<div class="content-none">
+					<p class="content-none__text">このカテゴリーの記事はまだありません。</p>
+					<div class="content-none__links">
+						<a class="btn btn-outline" href="/blog">ブログ一覧へ</a>
+					</div>
+				</div>
+			)
+		}
+
+		<Pagination
+			basePath={`/category/${term.slug}`}
+			cursor={cursor}
+			nextCursor={nextCursor}
+		/>
+	</div>
+</Base>

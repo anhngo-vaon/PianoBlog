@@ -1,0 +1,959 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"meta": {
+		"name": "ピアノプライマリー",
+		"description": "武蔵小杉のピアノ教室サイト",
+		"author": "Piano Primary"
+	},
+	"settings": {
+		"title": "ピアノプライマリー",
+		"tagline": "武蔵小杉のピアノ教室",
+		"timezone": "Asia/Tokyo"
+	},
+	"collections": [
+		{
+			"slug": "posts",
+			"label": "ブログ記事",
+			"labelSingular": "記事",
+			"supports": [
+				"drafts",
+				"revisions",
+				"seo"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "タイトル",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "date",
+					"label": "日付",
+					"type": "datetime",
+					"required": true
+				},
+				{
+					"slug": "excerpt",
+					"label": "抜粋",
+					"type": "text",
+					"searchable": true
+				},
+				{
+					"slug": "featured_image",
+					"label": "アイキャッチ画像",
+					"type": "image"
+				},
+				{
+					"slug": "art",
+					"label": "アイキャッチの色",
+					"type": "select",
+					"defaultValue": "rose",
+					"validation": {
+						"options": [
+							"rose",
+							"blush",
+							"wine",
+							"sand",
+							"taupe",
+							"mauve"
+						]
+					}
+				},
+				{
+					"slug": "content",
+					"label": "本文",
+					"type": "portableText",
+					"searchable": true
+				}
+			]
+		},
+		{
+			"slug": "lessons",
+			"label": "レッスン",
+			"labelSingular": "レッスン",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"fields": [
+				{
+					"slug": "title",
+					"label": "コース名",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "target",
+					"label": "対象",
+					"type": "string"
+				},
+				{
+					"slug": "description",
+					"label": "説明",
+					"type": "text"
+				},
+				{
+					"slug": "image",
+					"label": "画像",
+					"type": "image"
+				},
+				{
+					"slug": "price",
+					"label": "料金",
+					"type": "string"
+				},
+				{
+					"slug": "unit",
+					"label": "回数・時間",
+					"type": "string"
+				},
+				{
+					"slug": "note",
+					"label": "備考",
+					"type": "text"
+				},
+				{
+					"slug": "art",
+					"label": "画像の色",
+					"type": "select",
+					"defaultValue": "rose",
+					"validation": {
+						"options": [
+							"rose",
+							"blush",
+							"wine",
+							"sand",
+							"taupe",
+							"mauve"
+						]
+					}
+				},
+				{
+					"slug": "order",
+					"label": "表示順",
+					"type": "integer",
+					"defaultValue": 0
+				}
+			]
+		},
+		{
+			"slug": "faqs",
+			"label": "よくあるご質問",
+			"labelSingular": "質問",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"fields": [
+				{
+					"slug": "question",
+					"label": "質問",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "answer",
+					"label": "回答",
+					"type": "text",
+					"required": true
+				},
+				{
+					"slug": "order",
+					"label": "表示順",
+					"type": "integer",
+					"defaultValue": 0
+				}
+			]
+		},
+		{
+			"slug": "gallery",
+			"label": "ギャラリー",
+			"labelSingular": "写真",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"fields": [
+				{
+					"slug": "caption",
+					"label": "キャプション",
+					"type": "string"
+				},
+				{
+					"slug": "image",
+					"label": "画像",
+					"type": "image"
+				},
+				{
+					"slug": "art",
+					"label": "画像の色",
+					"type": "select",
+					"defaultValue": "rose",
+					"validation": {
+						"options": [
+							"rose",
+							"blush",
+							"wine",
+							"sand",
+							"taupe",
+							"mauve"
+						]
+					}
+				},
+				{
+					"slug": "tall",
+					"label": "縦長にする",
+					"type": "boolean",
+					"defaultValue": false
+				},
+				{
+					"slug": "order",
+					"label": "表示順",
+					"type": "integer",
+					"defaultValue": 0
+				}
+			]
+		},
+		{
+			"slug": "schedule",
+			"label": "スケジュール",
+			"labelSingular": "時間割",
+			"supports": [
+				"drafts",
+				"revisions"
+			],
+			"fields": [
+				{
+					"slug": "day",
+					"label": "曜日",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "lesson",
+					"label": "レッスン内容",
+					"type": "string",
+					"required": true
+				},
+				{
+					"slug": "time",
+					"label": "時間",
+					"type": "string"
+				},
+				{
+					"slug": "order",
+					"label": "表示順",
+					"type": "integer",
+					"defaultValue": 0
+				}
+			]
+		}
+	],
+	"taxonomies": [
+		{
+			"name": "category",
+			"label": "カテゴリー",
+			"labelSingular": "カテゴリー",
+			"hierarchical": false,
+			"collections": [
+				"posts"
+			],
+			"terms": [
+				{
+					"slug": "news",
+					"label": "お知らせ"
+				},
+				{
+					"slug": "event",
+					"label": "イベント"
+				},
+				{
+					"slug": "rhythmic",
+					"label": "リトミック"
+				},
+				{
+					"slug": "recital",
+					"label": "発表会"
+				}
+			]
+		}
+	],
+	"menus": [
+		{
+			"name": "primary",
+			"label": "メインメニュー",
+			"items": [
+				{
+					"type": "custom",
+					"label": "HOME",
+					"url": "/"
+				},
+				{
+					"type": "custom",
+					"label": "レッスン",
+					"url": "/lessons"
+				},
+				{
+					"type": "custom",
+					"label": "スケジュール",
+					"url": "/schedule"
+				},
+				{
+					"type": "custom",
+					"label": "教室紹介",
+					"url": "/about"
+				},
+				{
+					"type": "custom",
+					"label": "ギャラリー",
+					"url": "/gallery"
+				},
+				{
+					"type": "custom",
+					"label": "ブログ",
+					"url": "/blog"
+				},
+				{
+					"type": "custom",
+					"label": "よくあるご質問",
+					"url": "/faq"
+				},
+				{
+					"type": "custom",
+					"label": "アクセス",
+					"url": "/access"
+				}
+			]
+		},
+		{
+			"name": "footer",
+			"label": "フッターメニュー",
+			"items": [
+				{
+					"type": "custom",
+					"label": "HOME",
+					"url": "/"
+				},
+				{
+					"type": "custom",
+					"label": "レッスンと料金",
+					"url": "/lessons"
+				},
+				{
+					"type": "custom",
+					"label": "スケジュール",
+					"url": "/schedule"
+				},
+				{
+					"type": "custom",
+					"label": "教室紹介",
+					"url": "/about"
+				},
+				{
+					"type": "custom",
+					"label": "ギャラリー",
+					"url": "/gallery"
+				}
+			]
+		}
+	],
+	"content": {
+		"posts": [
+			{
+				"id": "post-202508-recital",
+				"slug": "2025-recital",
+				"status": "published",
+				"data": {
+					"title": "発表会2025を開催しました",
+					"date": "2025-08-03T00:00:00+09:00",
+					"excerpt": "今年の発表会の様子をお届けします。",
+					"art": "sand",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "今年の発表会も無事に終わりました。初めて出演した生徒さんも多く、成長を感じる一日でした。"
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "来年に向けて、また新しい曲に取り組んでいきましょう。"
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"recital"
+					]
+				}
+			},
+			{
+				"id": "post-202506-rhythmic",
+				"slug": "2025-rainy-rhythmic",
+				"status": "published",
+				"data": {
+					"title": "梅雨のリトミック：雨の音を作ろう",
+					"date": "2025-06-11T00:00:00+09:00",
+					"excerpt": "雨の日も音楽で楽しく過ごしましょう。",
+					"art": "wine",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "梅雨の季節にぴったりのリトミックを行いました。雨の音を表現するために、いろいろな楽器や体の動きを使いました。"
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "小さな音、大きな音、速い雨、ゆっくりした雨。子どもたちは音の違いを感じながら、のびのびと表現していました。"
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"rhythmic"
+					]
+				}
+			},
+			{
+				"id": "post-202503-openhouse",
+				"slug": "2025-spring-open-house",
+				"status": "published",
+				"data": {
+					"title": "春の教室見学週間",
+					"date": "2025-03-15T00:00:00+09:00",
+					"excerpt": "教室見学週間を実施します。",
+					"art": "rose",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "春の教室見学週間を実施します。実際のレッスンの様子をご覧いただけます。"
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "ご希望の方はお問い合わせフォーム、または体験レッスン申込フォームよりご連絡ください。"
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"event"
+					]
+				}
+			},
+			{
+				"id": "post-202412-winter",
+				"slug": "2024-winter-break",
+				"status": "published",
+				"data": {
+					"title": "年末年始のレッスンについて",
+					"date": "2024-12-18T00:00:00+09:00",
+					"excerpt": "年末年始のレッスン日程をご案内します。",
+					"art": "taupe",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "12月29日から1月3日までお休みをいただきます。通常レッスンは1月4日から再開します。"
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "皆さま、良いお年をお迎えください。"
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"news"
+					]
+				}
+			},
+			{
+				"id": "post-202410-autumn",
+				"slug": "2024-autumn-rhythmic",
+				"status": "published",
+				"data": {
+					"title": "秋のリトミック：どんぐりの数あそび",
+					"date": "2024-10-05T00:00:00+09:00",
+					"excerpt": "秋のリトミックの様子です。",
+					"art": "blush",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "どんぐりを使って、数を数えたりリズムに合わせて動いたりしました。"
+								}
+							]
+						},
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "音楽と数あそびを組み合わせることで、楽しみながら学びを深められます。"
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"rhythmic"
+					]
+				}
+			},
+			{
+				"id": "post-202407-adult",
+				"slug": "2024-adult-mini-recital",
+				"status": "published",
+				"data": {
+					"title": "大人のピアノ：ミニ発表会の会",
+					"date": "2024-07-16T00:00:00+09:00",
+					"excerpt": "大人の生徒さんのミニ発表会を行いました。",
+					"art": "mauve",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "大人のピアノコースの生徒さんによるミニ発表会を行いました。お仕事や家事の合間に練習を続けた成果を、のびやかに演奏されていました。"
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"event"
+					]
+				}
+			},
+			{
+				"id": "post-202407-recital",
+				"slug": "2024-recital-thanks",
+				"status": "published",
+				"data": {
+					"title": "発表会2024：ありがとうございました",
+					"date": "2024-07-05T00:00:00+09:00",
+					"excerpt": "発表会2024が無事に終了しました。",
+					"art": "wine",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "発表会2024が無事に終了しました。ご来場いただいた皆さま、ありがとうございました。"
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"recital"
+					]
+				}
+			},
+			{
+				"id": "post-202405-program",
+				"slug": "2024-recital-program",
+				"status": "published",
+				"data": {
+					"title": "2024年 発表会プログラムのご案内",
+					"date": "2024-05-20T00:00:00+09:00",
+					"excerpt": "発表会のプログラムをご案内します。",
+					"art": "rose",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "2024年発表会のプログラムができあがりました。出演される生徒さんは、教室でご確認ください。"
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"recital"
+					]
+				}
+			},
+			{
+				"id": "post-202404-gw",
+				"slug": "2024-golden-week",
+				"status": "published",
+				"data": {
+					"title": "ゴールデンウィークのお休みについて",
+					"date": "2024-04-15T00:00:00+09:00",
+					"excerpt": "ゴールデンウィーク期間のお休みをご案内します。",
+					"art": "sand",
+					"content": [
+						{
+							"_type": "block",
+							"style": "normal",
+							"children": [
+								{
+									"_type": "span",
+									"text": "ゴールデンウィーク期間中はレッスンをお休みさせていただきます。振替レッスンは通常通りご相談ください。"
+								}
+							]
+						}
+					]
+				},
+				"taxonomies": {
+					"category": [
+						"news"
+					]
+				}
+			}
+		],
+		"lessons": [
+			{
+				"id": "lesson-primary-club",
+				"slug": "primary-club",
+				"status": "published",
+				"data": {
+					"title": "プライマリークラブ・幼児音楽クラブ（リトミック）",
+					"target": "0歳〜未就園児対象",
+					"description": "0〜3歳（未就園児）のお子さまに向けて、様々な要素を含む音楽のレッスンを行なっています。親子で一緒に取り組みます。音感・運動・知育・社会性の4つの要素をバランスよく取り入れています。",
+					"price": "¥3500",
+					"unit": "3回・1ヶ月",
+					"note": "現在、コロナ対策として1回制¥1000／1回で2回のレッスンを行っています（要確認）。",
+					"art": "wine",
+					"order": 1
+				}
+			},
+			{
+				"id": "lesson-little-primary",
+				"slug": "little-primary",
+				"status": "published",
+				"data": {
+					"title": "リトルプライマリー（幼児少数グループレッスン）",
+					"target": "園児対象",
+					"description": "お友だちと一緒に、2人から4人までの少人数で行うグループレッスンです。お返事や順番を持つ練習を通して、社会性や協調性も育みます。",
+					"price": "¥5000",
+					"unit": "3回・1ヶ月／2人〜（40分）〜4人（50分）",
+					"art": "mauve",
+					"order": 2
+				}
+			},
+			{
+				"id": "lesson-individual",
+				"slug": "individual",
+				"status": "published",
+				"data": {
+					"title": "個人ピアノレッスン（30分〜）",
+					"target": "幼児・小・中・高・大学・大人対象",
+					"description": "ヤマハ講師資格のある先生によるレッスンを、グランドピアノで受けられます。ソルフェージュを中心に、聴く力・歌う力・弾く力を育てます。",
+					"price": "¥6000〜",
+					"unit": "4回・月額",
+					"art": "sand",
+					"order": 3
+				}
+			},
+			{
+				"id": "lesson-adult",
+				"slug": "adult",
+				"status": "published",
+				"data": {
+					"title": "大人のピアノレッスン（30分〜）",
+					"target": "女性専用・カップル希望可",
+					"description": "はじめての方も、昔習っていた方も。ご自身のペースで、弾きたい曲に向き合う時間をつくります。",
+					"price": "¥3500",
+					"unit": "30分／2回（40分／2回は¥7000）",
+					"art": "rose",
+					"order": 4
+				}
+			}
+		],
+		"faqs": [
+			{
+				"id": "faq-age",
+				"slug": "age",
+				"status": "published",
+				"data": {
+					"question": "何歳からレッスンを受けられますか？",
+					"answer": "0歳の親子リトミックから受けられます。幼児グループレッスンは園児から、個人レッスンは幼児から大人まで対応しています。",
+					"order": 1
+				}
+			},
+			{
+				"id": "faq-piano",
+				"slug": "piano-at-home",
+				"status": "published",
+				"data": {
+					"question": "自宅にピアノがなくても大丈夫ですか？",
+					"answer": "大丈夫です。まずは教室のグランドピアノでレッスンを始めていただき、ご自宅での練習方法についてもご相談ください。",
+					"order": 2
+				}
+			},
+			{
+				"id": "faq-trial",
+				"slug": "trial",
+				"status": "published",
+				"data": {
+					"question": "体験レッスンはありますか？",
+					"answer": "はい、随時受け付けています。体験レッスン申込フォームよりお申し込みください。",
+					"order": 3
+				}
+			},
+			{
+				"id": "faq-adult",
+				"slug": "adult",
+				"status": "published",
+				"data": {
+					"question": "大人でも通えますか？",
+					"answer": "はい、大人のピアノレッスンをご用意しています。はじめての方も、久しぶりに再開される方も歓迎します。",
+					"order": 4
+				}
+			},
+			{
+				"id": "faq-schedule",
+				"slug": "schedule",
+				"status": "published",
+				"data": {
+					"question": "レッスンの日程はどのように決まりますか？",
+					"answer": "曜日と時間を固定して通うスタイルです。ご希望をお伺いしたうえで、空き状況に合わせて決めさせていただきます。",
+					"order": 5
+				}
+			},
+			{
+				"id": "faq-location",
+				"slug": "location",
+				"status": "published",
+				"data": {
+					"question": "教室はどこにありますか？",
+					"answer": "川崎市中原区宮内2-15-15です。武蔵小杉駅からバスで10分程度、駐車場もございます。",
+					"order": 6
+				}
+			}
+		],
+		"gallery": [
+			{
+				"id": "gallery-room",
+				"slug": "lesson-room",
+				"status": "published",
+				"data": {
+					"caption": "レッスン室",
+					"art": "rose",
+					"tall": false,
+					"order": 1
+				}
+			},
+			{
+				"id": "gallery-grand",
+				"slug": "grand-piano",
+				"status": "published",
+				"data": {
+					"caption": "グランドピアノ",
+					"art": "mauve",
+					"tall": false,
+					"order": 2
+				}
+			},
+			{
+				"id": "gallery-electone",
+				"slug": "electone",
+				"status": "published",
+				"data": {
+					"caption": "エレクトーン",
+					"art": "wine",
+					"tall": true,
+					"order": 3
+				}
+			},
+			{
+				"id": "gallery-rhythmic",
+				"slug": "rhythmic",
+				"status": "published",
+				"data": {
+					"caption": "リトミック",
+					"art": "sand",
+					"tall": false,
+					"order": 4
+				}
+			},
+			{
+				"id": "gallery-recital",
+				"slug": "recital",
+				"status": "published",
+				"data": {
+					"caption": "発表会",
+					"art": "rose",
+					"tall": true,
+					"order": 5
+				}
+			},
+			{
+				"id": "gallery-christmas",
+				"slug": "christmas",
+				"status": "published",
+				"data": {
+					"caption": "クリスマス会",
+					"art": "taupe",
+					"tall": false,
+					"order": 6
+				}
+			},
+			{
+				"id": "gallery-halloween",
+				"slug": "halloween",
+				"status": "published",
+				"data": {
+					"caption": "ハロウィン",
+					"art": "mauve",
+					"tall": false,
+					"order": 7
+				}
+			},
+			{
+				"id": "gallery-parent",
+				"slug": "parent-child",
+				"status": "published",
+				"data": {
+					"caption": "親子レッスン",
+					"art": "blush",
+					"tall": false,
+					"order": 8
+				}
+			},
+			{
+				"id": "gallery-exterior",
+				"slug": "exterior",
+				"status": "published",
+				"data": {
+					"caption": "教室の外観",
+					"art": "sand",
+					"tall": true,
+					"order": 9
+				}
+			}
+		],
+		"schedule": [
+			{
+				"id": "schedule-mon",
+				"slug": "monday",
+				"status": "published",
+				"data": {
+					"day": "月曜日",
+					"lesson": "個人ピアノレッスン",
+					"time": "14:00〜19:00",
+					"order": 1
+				}
+			},
+			{
+				"id": "schedule-wed-club",
+				"slug": "wednesday-club",
+				"status": "published",
+				"data": {
+					"day": "水曜日",
+					"lesson": "幼児音楽クラブ（プライマリークラブ）",
+					"time": "10:00〜（45分間）",
+					"order": 2
+				}
+			},
+			{
+				"id": "schedule-wed-private",
+				"slug": "wednesday-private",
+				"status": "published",
+				"data": {
+					"day": "水曜日",
+					"lesson": "個人ピアノレッスン",
+					"time": "14:00〜19:00",
+					"order": 3
+				}
+			},
+			{
+				"id": "schedule-thu",
+				"slug": "thursday",
+				"status": "published",
+				"data": {
+					"day": "木曜日",
+					"lesson": "リトルプライマリー（少人数グループ）",
+					"time": "15:00〜（40〜50分）",
+					"order": 4
+				}
+			},
+			{
+				"id": "schedule-fri",
+				"slug": "friday",
+				"status": "published",
+				"data": {
+					"day": "金曜日",
+					"lesson": "大人のピアノレッスン",
+					"time": "10:00〜13:00",
+					"order": 5
+				}
+			},
+			{
+				"id": "schedule-sat",
+				"slug": "saturday",
+				"status": "published",
+				"data": {
+					"day": "土曜日",
+					"lesson": "個人ピアノレッスン",
+					"time": "10:00〜16:00",
+					"order": 6
+				}
+			}
+		]
+	}
+}

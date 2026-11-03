@@ -1,0 +1,206 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+
+const courses = [
+	"幼児音楽クラブ（0歳〜）",
+	"少人数グループ（園児）",
+	"個人ピアノレッスン",
+	"大人のピアノレッスン",
+];
+---
+
+<Base
+	title="体験レッスンのお申し込み"
+	description="ピアノプライマリーの体験レッスンお申し込みフォーム。まずは一度、体験レッスンにいらしてください。"
+>
+	<PageHeader
+		eyebrow="TRIAL LESSON"
+		title="体験レッスンのお申し込み"
+		lead="是非一度、体験レッスンにいらしてください。"
+	/>
+	<Breadcrumbs items={[{ label: "体験レッスンのお申し込み" }]} />
+
+	<div class="wrap trial">
+		<form class="trial__form" data-inquiry-form data-kind="trial" novalidate>
+			<div class="form-field">
+				<span class="form-field__label">ご希望のコース</span>
+				<div class="form-choices">
+					{
+						courses.map((course, index) => (
+							<label class="form-choice">
+								<input
+									type="radio"
+									name="course"
+									value={course}
+									checked={index === 0}
+								/>
+								<span>{course}</span>
+							</label>
+						))
+					}
+				</div>
+			</div>
+
+			<div class="form-field">
+				<label for="trial-name">
+					保護者・ご本人のお名前
+					<span class="form-field__badge form-field__badge--required">必須</span>
+				</label>
+				<input
+					class="form-field__input"
+					id="trial-name"
+					name="name"
+					type="text"
+					autocomplete="name"
+					required
+				/>
+			</div>
+
+			<div class="form-field">
+				<label for="trial-email">
+					メールアドレス
+					<span class="form-field__badge form-field__badge--required">必須</span>
+				</label>
+				<input
+					class="form-field__input"
+					id="trial-email"
+					name="email"
+					type="email"
+					autocomplete="email"
+					required
+				/>
+			</div>
+
+			<div class="form-field">
+				<label for="trial-phone">
+					電話番号
+					<span class="form-field__badge form-field__badge--optional">任意</span>
+				</label>
+				<input
+					class="form-field__input"
+					id="trial-phone"
+					name="phone"
+					type="tel"
+					autocomplete="tel"
+				/>
+			</div>
+
+			<div class="form-field">
+				<label for="trial-child">
+					お子さまのお名前・年齢
+					<span class="form-field__badge form-field__badge--optional">任意</span>
+				</label>
+				<input
+					class="form-field__input"
+					id="trial-child"
+					name="child"
+					type="text"
+					placeholder="例）ピアノ 花子（3歳）"
+				/>
+			</div>
+
+			<div class="form-field">
+				<label for="trial-message">
+					ご希望の日時・ご質問
+					<span class="form-field__badge form-field__badge--optional">任意</span>
+				</label>
+				<textarea
+					class="form-field__textarea"
+					id="trial-message"
+					name="message"
+					rows="6"></textarea>
+			</div>
+
+			<div class="form-field">
+				<label class="form-consent">
+					<input type="checkbox" name="consent" required />
+					<span>
+						個人情報の取扱いに同意する（<a href="/privacy">プライバシーポリシー</a>）
+					</span>
+				</label>
+			</div>
+
+			<input
+				type="text"
+				name="company"
+				class="screen-reader-text"
+				tabindex="-1"
+				autocomplete="off"
+				aria-hidden="true"
+			/>
+
+			<button class="btn btn-primary btn--lg" type="submit">送信する</button>
+			<p class="form-note">通常1〜2営業日以内に折り返しご連絡いたします。</p>
+			<p class="form-status" role="status" aria-live="polite"></p>
+		</form>
+
+		<aside class="trial__aside">
+			<div class="flow">
+				<h2 class="flow__title">体験レッスンの流れ</h2>
+				<ol class="flow__list">
+					<li class="flow__step">
+						<span class="flow__num">1</span>
+						<p class="flow__text">
+							フォームまたはLINEからお申し込みいただきます。
+						</p>
+					</li>
+					<li class="flow__step">
+						<span class="flow__num">2</span>
+						<p class="flow__text">
+							先生から日程のご相談のお電話をいたします。
+						</p>
+					</li>
+					<li class="flow__step">
+						<span class="flow__num">3</span>
+						<p class="flow__text">
+							教室にお越しいただき、体験レッスン（30〜45分）をお受けいただきます。
+						</p>
+					</li>
+					<li class="flow__step">
+						<span class="flow__num">4</span>
+						<p class="flow__text">
+							ご入会をご希望の場合は、そのままお手続きさせていただきます。
+						</p>
+					</li>
+				</ol>
+			</div>
+		</aside>
+	</div>
+
+	<script is:inline>
+		(function () {
+			var form = document.querySelector("[data-inquiry-form]");
+			if (!form) return;
+			var status = form.querySelector(".form-status");
+			form.addEventListener("submit", async function (event) {
+				event.preventDefault();
+				if (!form.reportValidity()) return;
+				var button = form.querySelector('button[type="submit"]');
+				var data = Object.fromEntries(new FormData(form).entries());
+				data.kind = form.getAttribute("data-kind") || "contact";
+				button.disabled = true;
+				if (status) status.textContent = "送信中…";
+				try {
+					var response = await fetch("/_emdash/api/plugins/piano-inquiries/intake", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify(data),
+					});
+					if (!response.ok) throw new Error("request failed");
+					form.reset();
+					if (status)
+						status.textContent =
+							"送信しました。折り返しご連絡いたします。";
+				} catch (error) {
+					if (status)
+						status.textContent =
+							"送信できませんでした。時間をおいて再度お試しください。";
+				} finally {
+					button.disabled = false;
+				}
+			});
+		})();
+	</script>
+</Base>

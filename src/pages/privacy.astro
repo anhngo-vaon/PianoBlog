@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+---
+
+<Base title="プライバシーポリシー" description="ピアノプライマリーのプライバシーポリシーです。">
+	<PageHeader eyebrow="PRIVACY POLICY" title="プライバシーポリシー" />
+	<Breadcrumbs items={[{ label: "プライバシーポリシー" }]} />
+
+	<div class="wrap page-body__inner entry-content">
+		<h2>個人情報の取り扱いについて</h2>
+		<p>
+			当教室は、お問い合わせ・体験レッスンお申し込みの際にご提供いただいた個人情報を、ご連絡およびレッスンのご案内のみに利用いたします。ご本人の同意なく第三者に提供することはありません。
+		</p>
+		<h2>お問い合わせ</h2>
+		<p>
+			個人情報の開示・訂正・削除等をご希望の場合は、お問い合わせフォームよりご連絡ください。
+		</p>
+	</div>
+</Base>
