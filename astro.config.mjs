@@ -37,6 +37,9 @@ export default defineConfig({
 	integrations: [
 		react(),
 		emdash({
+			// Hides admin-only plugin pages from roles below Admin, so editors
+			// no longer see entries that would fail with 403 when opened.
+			middleware: { outer: "./src/outer-middleware.ts" },
 			database: postgres({
 				connectionString: databaseUrl,
 				pool: { min: 0, max: 10 },
