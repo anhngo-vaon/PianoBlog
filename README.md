@@ -14,8 +14,59 @@ Stack:
 
 ## Yêu cầu
 
-- Node.js ≥ 22.23
-- PostgreSQL đang chạy ở `localhost:5432`
+- Node.js ≥ 22.23 (không cần nếu chạy bằng Docker)
+- PostgreSQL đang chạy ở `localhost:5432` (không cần nếu chạy bằng Docker)
+
+## Chạy bằng Docker (local)
+
+`docker-compose.yml` dựng app Astro (chế độ dev, hot reload) cùng PostgreSQL 18.
+Cách này không cần cài Node/PostgreSQL trên máy và bỏ qua bước `db:setup`.
+
+Điều kiện: Docker Desktop đang chạy và file `.env` đã có `EMDASH_ENCRYPTION_KEY`
+(xem mục 1.1 bên dưới). Compose đọc `.env`, rồi tự thay `DATABASE_URL` bằng địa
+chỉ database trong container.
+
+```bash
+docker compose up -d --build
+docker compose logs -f app
+```
+
+Khi log báo `astro ... ready`:
+
+- Website: http://localhost:4321
+- Admin: http://localhost:4321/_emdash/admin
+- Lần đầu, mở dev-bypass để tạo schema và nạp nội dung mẫu:
+  http://localhost:4321/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin
+
+PostgreSQL mở ở cổng **5433** trên máy vì cổng 5432 thường đã có PostgreSQL local.
+Database lưu trong volume `pianoblog_pgdata`; ảnh upload vẫn nằm ở `./uploads`
+nhờ bind mount. Sửa file trong thư mục dự án là server tự reload. Nếu Windows
+không nhận thay đổi, đặt `CHOKIDAR_USEPOLLING: "true"` trong `docker-compose.yml`.
+
+Các lệnh thường dùng:
+
+```bash
+docker compose logs -f app              # xem log
+docker compose exec app sh              # vào container
+docker compose restart app              # khởi động lại app
+docker compose down                     # dừng, giữ database
+docker compose down -v                  # dừng, xoá database + volume node_modules
+```
+
+Lưu ý:
+
+- Database trong container là database mới, không phải database ở `localhost:5432`.
+  Muốn chuyển dữ liệu đang có sang:
+  ```bash
+  pg_dump --no-owner --no-privileges "postgresql://postgres:postgresql@localhost:5432/pianoblog" > pianoblog.sql
+  docker compose exec -T db psql -U emdash -d pianoblog < pianoblog.sql
+  ```
+- Sau khi thêm/bớt dependency, cập nhật lại volume `node_modules`:
+  `docker compose build app` rồi `docker compose up -d`.
+- Build ảnh production:
+  `docker build --target prod --build-arg DATABASE_URL=postgresql://... -t pianoblog:prod .`
+  EmDash nhúng chuỗi kết nối database vào bundle lúc build, nên mỗi môi trường
+  cần build ảnh riêng và thông tin đăng nhập database sẽ nằm trong image.
 
 ## Cài đặt
 

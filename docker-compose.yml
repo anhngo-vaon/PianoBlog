@@ -1,0 +1,54 @@
+name: pianoblog
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: emdash
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-emdash_local_dev}
+      POSTGRES_DB: pianoblog
+    ports:
+      # 5433 on the host: a local PostgreSQL already listens on 5432.
+      - "5433:5432"
+    volumes:
+      # PostgreSQL 18 images store data under /var/lib/postgresql/<major>/.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U emdash -d pianoblog"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      target: dev
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Overrides the .env value, which points at the host database.
+      DATABASE_URL: postgresql://emdash:${POSTGRES_PASSWORD:-emdash_local_dev}@db:5432/pianoblog
+      NODE_ENV: development
+      # File events from Windows bind mounts are unreliable; polling makes the
+      # dev server pick up host edits. Set to "false" if you are on Linux/macOS.
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: "500"
+    ports:
+      - "4321:4321"
+    volumes:
+      # Source with hot reload. node_modules and .astro live in named volumes so
+      # the Linux binaries installed in the image are not replaced by the host's
+      # Windows ones.
+      - .:/app
+      - node_modules:/app/node_modules
+      - astro:/app/.astro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  node_modules:
+  astro:
