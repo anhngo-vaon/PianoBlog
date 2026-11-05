@@ -10,6 +10,8 @@
  * Reads DATABASE_URL from the environment or .env.
  */
 
+import "./supabase-ca.mjs";
+
 import { readFileSync } from "node:fs";
 import pg from "pg";
 

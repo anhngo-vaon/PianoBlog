@@ -1,3 +1,7 @@
+// Registers Supabase's CA before any database connection is opened. Keep this
+// import first: pg verifies the pooler certificate against Node's trust store.
+import "./lib/supabase-ca";
+
 import { defineMiddleware } from "astro:middleware";
 
 /**

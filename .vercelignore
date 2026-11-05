@@ -1,0 +1,20 @@
+# Keep the local build output and the media store out of the deployed bundle.
+# Media moves to S3-compatible storage through a site package import, and the
+# existing uploads/ directory only matters on machines that run the site locally.
+uploads
+.backups
+.vercel
+.agents
+.claude
+.cursor
+.vscode
+dist
+Dockerfile
+docker-compose.yml
+.dockerignore
+AGENTS.md
+README.md
+DEPLOY.md
+CHANGELOG.md
+AGENTS-template.md
+package-lock.json
