@@ -15,8 +15,5 @@ uploads
 .agents
 .mcp.json
 AGENTS.md
-AGENTS-template.md
 README.md
-CHANGELOG.md
-package-lock.json
 npm-debug.log*

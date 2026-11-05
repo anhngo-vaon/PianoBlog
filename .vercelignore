@@ -14,7 +14,7 @@ docker-compose.yml
 .dockerignore
 AGENTS.md
 README.md
-DEPLOY.md
-CHANGELOG.md
-AGENTS-template.md
-package-lock.json
+# Never upload local credentials, including when deploying with the Vercel CLI.
+.env
+.env.*
+!.env.example
