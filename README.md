@@ -459,6 +459,7 @@ Lưu ý:
 | Build lỗi `DATABASE_URL is required` | Chưa thêm biến, hoặc chỉ thêm cho Production mà build Preview đang chạy |
 | Ảnh upload bị 404 / mất sau redeploy | `S3_ENDPOINT`/`S3_BUCKET` sai → app dùng storage local |
 | Ảnh không được tối ưu | `EMDASH_SITE_URL` chưa đặt lúc build → redeploy |
+| Ảnh trả 500 trên Vercel (`/_image` lỗi, trang hiện ảnh vỡ) | `sharp` không có trong function serverless. Với pnpm, `sharp` chỉ nằm trong virtual store nên Vercel không trace được. `sharp` phải là dependency trực tiếp trong `package.json` (đã có) → redeploy |
 | Cron không chạy | `CRON_SECRET` khác giữa Vercel env và giá trị gọi; hoặc schedule không hợp lệ với gói Hobby |
 | Supabase project bị pause | Gói free tự pause sau thời gian không hoạt động — mở dashboard để resume |
 
