@@ -1,32 +1,59 @@
 ---
+import { getEmDashEntry } from "emdash";
 import Base from "../layouts/Base.astro";
 import PageHeader from "../components/PageHeader.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
+
+const defaults = {
+	title: "アクセス",
+	description: "ピアノプライマリーへのアクセス。川崎市中原区宮内2-15-15、武蔵小杉駅からバスで10分程度、駐車場あり。",
+	studio_name: "ピアノプライマリー",
+	address: "川崎市中原区宮内2-15-15",
+	directions_summary: "武蔵小杉駅からバスで10分程度。駐車場あり。",
+	directions: "武蔵小杉駅からバスでお越しください。お車でお越しの方は駐車場をご利用いただけます。場所が分からない場合はお気軽にお問い合わせください。",
+	map_url: "",
+	map_placeholder: "地図は準備中です。",
+	button_label: "体験レッスンをお申し込み",
+	button_url: "/trial",
+};
+
+const { entry, error, cacheHint } = await getEmDashEntry("access_page", "access");
+if (error) console.error("Could not load access page from EmDash:", error);
+if (!error && Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const data = entry?.data as Partial<typeof defaults> | undefined;
+const page = { ...defaults, ...Object.fromEntries(
+	Object.entries(data ?? {}).filter(([, value]) => typeof value === "string"),
+) };
+
+// Only embed Google Maps URLs; the CMS stores a URL, never arbitrary iframe HTML.
+let mapUrl: string | undefined;
+try {
+	const url = new URL(page.map_url);
+	if (url.protocol === "https:" && url.hostname === "www.google.com" && url.pathname.startsWith("/maps/embed")) mapUrl = url.href;
+} catch { /* An empty or invalid URL keeps the placeholder visible. */ }
+const buttonUrl = /^(\/(?!\/)|https?:\/\/)/i.test(page.button_url) ? page.button_url : "/trial";
 ---
 
-<Base
-	title="アクセス"
-	description="ピアノプライマリーへのアクセス。川崎市中原区宮内2-15-15、武蔵小杉駅からバスで10分程度、駐車場あり。"
->
-	<PageHeader eyebrow="ACCESS" title="アクセス" />
-	<Breadcrumbs items={[{ label: "アクセス" }]} />
+<Base title={page.title} description={page.description}>
+	<PageHeader eyebrow="ACCESS" title={page.title} />
+	<Breadcrumbs items={[{ label: page.title }]} />
 
 	<div class="wrap access">
-		<div class="access__map" role="img" aria-label="地図（準備中）">
-			<p class="access__map-pending">地図は準備中です。</p>
+		<div class="access__map">
+			{mapUrl ? (
+				<iframe src={mapUrl} title={page.title} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+			) : (
+				<p class="access__map-pending">{page.map_placeholder}</p>
+			)}
 		</div>
 		<div>
-			<p class="teacher__label">ピアノプライマリー</p>
+			<p class="teacher__label">{page.studio_name}</p>
 			<address class="nap nap--full">
-				<span class="nap__address">川崎市中原区宮内2-15-15</span>
-				<span>武蔵小杉駅からバスで10分程度。駐車場あり。</span>
+				<span class="nap__address">{page.address}</span>
+				<span>{page.directions_summary}</span>
 			</address>
-			<div class="access__content">
-				<p>
-					武蔵小杉駅からバスでお越しください。お車でお越しの方は駐車場をご利用いただけます。場所が分からない場合はお気軽にお問い合わせください。
-				</p>
-			</div>
-			<a class="btn btn-primary access__cta" href="/trial">体験レッスンをお申し込み</a>
+			<div class="access__content"><p>{page.directions}</p></div>
+			<a class="btn btn-primary access__cta" href={buttonUrl}>{page.button_label}</a>
 		</div>
 	</div>
 </Base>

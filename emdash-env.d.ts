@@ -5,6 +5,28 @@
 
 import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock } from "emdash";
 
+export interface AccessPage {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  description?: string;
+  studio_name?: string;
+  address?: string;
+  directions_summary?: string;
+  directions?: string;
+  map_url?: string;
+  map_placeholder?: string;
+  button_label?: string;
+  button_url?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface Faq {
   id: string;
   slug: string | null;
@@ -94,6 +116,7 @@ export interface Schedule {
 
 declare module "emdash" {
   interface EmDashCollections {
+    access_page: AccessPage;
     faqs: Faq;
     gallery: Gallery;
     lessons: Lesson;
