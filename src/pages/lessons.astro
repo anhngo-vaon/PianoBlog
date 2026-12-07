@@ -4,12 +4,20 @@ import Base from "../layouts/Base.astro";
 import Media from "../components/Media.astro";
 import PageHeader from "../components/PageHeader.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
+import { formatPrice } from "../utils/format";
 
 const { entries: lessons, cacheHint } = await getEmDashCollection("lessons", {
 	orderBy: { order: "asc" },
 });
 
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const lessonImageFallbacks: Record<string, string> = {
+	"primary-club": "/images/design/primary-club.png",
+	"little-primary": "/images/design/feature-02.png",
+	individual: "/images/design/feature-01.png",
+	adult: "/images/design/feature-03.png",
+};
 ---
 
 <Base
@@ -24,7 +32,12 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 			lessons.map((lesson) => (
 				<article class="lesson-row">
 					<div class="lesson-row__media">
-						<Media image={lesson.data.image} variant={(lesson.data.art as any) || "rose"} />
+						<Media
+							image={lesson.data.image}
+							variant={(lesson.data.art as any) || "rose"}
+							fallbackSrc={lessonImageFallbacks[lesson.id]}
+							alt={lesson.data.title}
+						/>
 					</div>
 					<div>
 						<p class="lesson-row__target">{lesson.data.target}</p>
@@ -35,7 +48,7 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 						<div class="lesson-row__meta">
 							<div>
 								<p class="lesson-row__label">料金</p>
-								<p class="lesson-row__price">{lesson.data.price}</p>
+								<p class="lesson-row__price">{formatPrice(lesson.data.price)}</p>
 							</div>
 							<div>
 								<p class="lesson-row__label">回数・時間</p>
