@@ -13,11 +13,18 @@ interface Props {
 	variant?: "rose" | "blush" | "wine" | "sand" | "taupe" | "mauve";
 	size?: "default" | "small" | "wide";
 	alt?: string;
+	fallbackSrc?: string;
 	class?: string;
 }
 
-const { image, variant = "rose", size = "default", alt, class: className } =
-	Astro.props;
+const {
+	image,
+	variant = "rose",
+	size = "default",
+	alt,
+	fallbackSrc,
+	class: className,
+} = Astro.props;
 
 const hasImage = Boolean(image && (image.id || image.src));
 ---
@@ -25,6 +32,8 @@ const hasImage = Boolean(image && (image.id || image.src));
 {
 	hasImage ? (
 		<Image image={image} alt={alt} class={className} />
+	) : fallbackSrc ? (
+		<img src={fallbackSrc} alt={alt ?? ""} class={className} loading="lazy" />
 	) : (
 		<Artwork variant={variant} size={size} class={className} />
 	)

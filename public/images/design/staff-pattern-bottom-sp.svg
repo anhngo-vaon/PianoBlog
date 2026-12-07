@@ -1,0 +1,22 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="375" height="90" viewBox="0 0 375 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Staff pattern" clip-path="url(#clip0_0_83)">
+<path id="Vector" d="M0 16C110 2 270 40 375 22" stroke="#C86C82" stroke-opacity="0.08"/>
+<path id="Vector_2" d="M0 26C110 12 270 50 375 32" stroke="#C86C82" stroke-opacity="0.08"/>
+<path id="Vector_3" d="M0 36C110 22 270 60 375 42" stroke="#C86C82" stroke-opacity="0.08"/>
+<path id="Vector_4" d="M0 46C110 32 270 70 375 52" stroke="#C86C82" stroke-opacity="0.08"/>
+<path id="Vector_5" d="M0 56C110 42 270 80 375 62" stroke="#C86C82" stroke-opacity="0.08"/>
+<g id="Group">
+<path id="Vector_6" d="M36.3681 47.7588C39.2225 46.7199 40.9239 44.1948 40.1683 42.1189C39.4127 40.043 36.4863 39.2023 33.6319 40.2412C30.7775 41.2801 29.0761 43.8052 29.8317 45.8811C30.5873 47.957 33.5137 48.7977 36.3681 47.7588Z" fill="#C86C82" fill-opacity="0.176"/>
+<path id="Vector_7" d="M40.4 18H39V44H40.4V18Z" fill="#C86C82" fill-opacity="0.176"/>
+</g>
+<g id="Group_2">
+<path id="Vector_8" d="M336.368 61.7588C339.222 60.7199 340.924 58.1948 340.168 56.1189C339.413 54.043 336.486 53.2023 333.632 54.2412C330.778 55.2801 329.076 57.8052 329.832 59.8811C330.587 61.957 333.514 62.7977 336.368 61.7588Z" fill="#C86C82" fill-opacity="0.176"/>
+<path id="Vector_9" d="M340.4 32H339V58H340.4V32Z" fill="#C86C82" fill-opacity="0.176"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_83">
+<rect width="375" height="90" fill="white"/>
+</clipPath>
+</defs>
+</svg>

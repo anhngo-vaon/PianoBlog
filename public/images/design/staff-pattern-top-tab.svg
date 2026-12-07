@@ -1,0 +1,30 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1024" height="120" viewBox="0 0 1024 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Staff pattern" clip-path="url(#clip0_0_85)">
+<path id="Vector" d="M0 20C256 -10 768 70 1024 30" stroke="#C86C82" stroke-opacity="0.12"/>
+<path id="Vector_2" d="M0 34C256 4 768 84 1024 44" stroke="#C86C82" stroke-opacity="0.12"/>
+<path id="Vector_3" d="M0 48C256 18 768 98 1024 58" stroke="#C86C82" stroke-opacity="0.12"/>
+<path id="Vector_4" d="M0 62C256 32 768 112 1024 72" stroke="#C86C82" stroke-opacity="0.12"/>
+<path id="Vector_5" d="M0 76C256 46 768 126 1024 86" stroke="#C86C82" stroke-opacity="0.12"/>
+<g id="Group">
+<path id="Vector_6" d="M147.705 56.6985C150.288 55.3762 151.838 52.2007 151.166 49.6059C150.495 47.011 147.856 45.9793 145.273 47.3015C142.689 48.6238 141.14 51.7993 141.811 54.3941C142.483 56.989 145.122 58.0207 147.705 56.6985Z" fill="#C86C82" fill-opacity="0.264"/>
+<path id="Vector_7" d="M151.182 18H150.044V52H151.182V18Z" fill="#C86C82" fill-opacity="0.264"/>
+</g>
+<g id="Group_2">
+<path id="Vector_8" d="M304.149 70.6985C306.733 69.3762 308.283 66.2007 307.611 63.6059C306.939 61.011 304.301 59.9793 301.717 61.3015C299.134 62.6238 297.584 65.7993 298.256 68.3941C298.927 70.989 301.566 72.0207 304.149 70.6985Z" fill="#C86C82" fill-opacity="0.264"/>
+<path id="Vector_9" d="M307.627 32H306.489V66H307.627V32Z" fill="#C86C82" fill-opacity="0.264"/>
+</g>
+<g id="Group_3">
+<path id="Vector_10" d="M702.372 78.6985C704.955 77.3762 706.505 74.2007 705.833 71.6059C705.162 69.011 702.523 67.9793 699.939 69.3015C697.356 70.6238 695.806 73.7993 696.478 76.3941C697.15 78.989 699.788 80.0207 702.372 78.6985Z" fill="#C86C82" fill-opacity="0.264"/>
+<path id="Vector_11" d="M705.849 40H704.711V74H705.849V40Z" fill="#C86C82" fill-opacity="0.264"/>
+</g>
+<g id="Group_4">
+<path id="Vector_12" d="M865.927 64.6985C868.511 63.3762 870.06 60.2007 869.389 57.6059C868.717 55.011 866.078 53.9793 863.495 55.3015C860.912 56.6238 859.362 59.7993 860.034 62.3941C860.705 64.989 863.344 66.0207 865.927 64.6985Z" fill="#C86C82" fill-opacity="0.264"/>
+<path id="Vector_13" d="M869.404 26H868.267V60H869.404V26Z" fill="#C86C82" fill-opacity="0.264"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_85">
+<rect width="1024" height="120" fill="white"/>
+</clipPath>
+</defs>
+</svg>

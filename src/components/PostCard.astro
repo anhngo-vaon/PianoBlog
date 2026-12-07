@@ -23,9 +23,17 @@ interface Props {
 	post: PostLike;
 	category?: { slug: string; label: string } | null;
 	showExcerpt?: boolean;
+	fallbackSrc?: string;
+	compactOnMobile?: boolean;
 }
 
-const { post, category, showExcerpt = false } = Astro.props;
+const {
+	post,
+	category,
+	showExcerpt = false,
+	fallbackSrc,
+	compactOnMobile = false,
+} = Astro.props;
 const href = `/blog/${post.id}`;
 const art = (post.data.art || "rose") as
 	| "rose"
@@ -36,25 +44,31 @@ const art = (post.data.art || "rose") as
 	| "mauve";
 ---
 
-<article class="post-card">
+<article class:list={["post-card", compactOnMobile && "post-card--compact"]}>
 	<a class="post-card__media" href={href} tabindex="-1" aria-hidden="true">
-		<Media image={post.data.featured_image} variant={art} />
+		<Media
+			image={post.data.featured_image}
+			variant={art}
+			fallbackSrc={fallbackSrc}
+		/>
 	</a>
 	<div class="post-card__body">
-		<span class="post-date post-card__date">{formatDate(post.data.date)}</span>
-		<h2 class="post-card__title">
-			<a href={href}>{post.data.title}</a>
-		</h2>
-		{showExcerpt && post.data.excerpt && (
-			<p class="post-card__excerpt">{post.data.excerpt}</p>
-		)}
-		{
-			category && (
-				<div class="post-card__tag">
+		<div class="post-card__meta">
+			<span class="post-date">{formatDate(post.data.date)}</span>
+			{
+				category && (
 					<a class="tag-chip" href={`/category/${category.slug}`}>
 						{category.label}
 					</a>
-				</div>
+				)
+			}
+		</div>
+		<h2 class="post-card__title">
+			<a href={href}>{post.data.title}</a>
+		</h2>
+		{
+			showExcerpt && post.data.excerpt && (
+				<p class="post-card__excerpt">{post.data.excerpt}</p>
 			)
 		}
 	</div>

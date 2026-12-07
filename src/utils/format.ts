@@ -24,3 +24,9 @@ export function toDate(value: Date | string | null | undefined): Date | null {
 	const date = value instanceof Date ? value : new Date(value);
 	return Number.isNaN(date.getTime()) ? null : date;
 }
+
+/** Format "¥3500" -> "¥3,500", "¥6000〜" -> "¥6,000〜" for display. */
+export function formatPrice(value: string | null | undefined): string {
+	if (!value) return "";
+	return value.replace(/\d{4,}/g, (match) => Number(match).toLocaleString("en-US"));
+}

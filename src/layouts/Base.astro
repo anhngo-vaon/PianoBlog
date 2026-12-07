@@ -14,6 +14,7 @@ interface Props {
 	publishedTime?: string | null;
 	modifiedTime?: string | null;
 	content?: { collection: string; id: string; slug?: string | null };
+	isHome?: boolean;
 }
 
 const {
@@ -26,6 +27,7 @@ const {
 	publishedTime,
 	modifiedTime,
 	content,
+	isHome = false,
 } = Astro.props;
 
 const [settingsResult, menuResult, footerMenuResult] = await Promise.all([
@@ -65,6 +67,11 @@ const infoItems = [
 	{ label: "アクセス", url: "/access" },
 	{ label: "体験レッスン申込", url: "/trial" },
 	{ label: "お問い合わせ", url: "/contact" },
+];
+
+const mobileFooterItems = [
+	...footerItems.map((item) => ({ label: item.label, url: item.url, target: item.target })),
+	...infoItems.map((item) => ({ label: item.label, url: item.url, target: undefined })),
 ];
 
 // Canonical defaults to the current path so every page has one. Pages that
@@ -128,7 +135,7 @@ const year = new Date().getFullYear();
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,400;1,300&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,600;1,300&display=swap"
 			rel="stylesheet"
 		/>
 		<link
@@ -143,14 +150,33 @@ const year = new Date().getFullYear();
 		<EmDashBodyStart page={pageCtx} />
 		<a href="#main" class="skip-link">本文へスキップ</a>
 
-		<header class="site-header">
-			<div class="wrap site-header__inner">
+		<header class:list={["site-header", isHome && "site-header--home"]}>
+			<div class="site-header__inner">
 				<p class="branding">
 					<a href="/" class="branding__link">
 						<span class="branding__name">Piano Primary</span>
 						<span class="branding__sub">ピアノ教室</span>
 					</a>
 				</p>
+
+				<a href="/" class="site-header__sp-brand">
+					<span class="site-header__sp-logo">
+						<span class="site-header__sp-name">Piano Primary</span>
+						<img
+							class="site-header__sp-sprig"
+							src="/images/design/sprig-sp.svg"
+							alt=""
+							width="22"
+							height="30"
+						/>
+					</span>
+					<span class="site-header__sp-kana">ピアノプライマリー</span>
+					<span class="site-header__sp-tagline">
+						<span class="site-header__sp-line" aria-hidden="true"></span>
+						<span>川崎市中原区のピアノ教室</span>
+						<span class="site-header__sp-line" aria-hidden="true"></span>
+					</span>
+				</a>
 
 				<button
 					class="nav-toggle"
@@ -159,9 +185,14 @@ const year = new Date().getFullYear();
 					aria-controls="primary-nav"
 					aria-label="メニューを開く"
 				>
-					<span class="nav-toggle__bar"></span>
-					<span class="nav-toggle__bar"></span>
-					<span class="nav-toggle__bar"></span>
+					<img
+						class="nav-toggle__icon"
+						src="/images/design/hamburger.svg"
+						alt=""
+						width="21.5"
+						height="14"
+					/>
+					<span class="nav-toggle__close" aria-hidden="true">×</span>
 				</button>
 
 				<nav id="primary-nav" class="site-nav" aria-label="メインメニュー">
@@ -186,7 +217,15 @@ const year = new Date().getFullYear();
 						}
 					</ul>
 					<a href="/trial" class="btn btn-primary site-nav__cta">
-						体験レッスン申込
+						<span>体験レッスン申込</span>
+						<span class="btn__arrow" aria-hidden="true">
+							<img
+								src="/images/design/arrow-white.svg"
+								alt=""
+								width="6"
+								height="12"
+							/>
+						</span>
 					</a>
 				</nav>
 			</div>
@@ -197,17 +236,17 @@ const year = new Date().getFullYear();
 		</main>
 
 		<footer class="site-footer">
-			<div class="wrap site-footer__grid">
-				<div>
+			<div class="site-footer__grid">
+				<div class="site-footer__brand">
 					<p class="site-footer__name">Piano Primary</p>
 					<address class="nap">
-						ピアノプライマリー<br />
-						川崎市中原区宮内2-15-15<br />
-						武蔵小杉駅からバスで10分程度。駐車場あり。
+						<span class="site-footer__kana">ピアノプライマリー</span>
+						<span>川崎市中原区宮内2-15-15</span>
+						<span>武蔵小杉駅からバスで10分程度。駐車場あり</span>
 					</address>
 				</div>
-				<nav aria-labelledby="footer-menu-label">
-					<h2 id="footer-menu-label" class="site-footer__label">MENU</h2>
+				<nav class="site-footer__col" aria-labelledby="footer-menu-label">
+					<h2 id="footer-menu-label" class="site-footer__label">Menu</h2>
 					<ul class="site-footer__list">
 						{
 							footerItems.map((item) => (
@@ -220,8 +259,8 @@ const year = new Date().getFullYear();
 						}
 					</ul>
 				</nav>
-				<nav aria-labelledby="footer-info-label">
-					<h2 id="footer-info-label" class="site-footer__label">INFORMATION</h2>
+				<nav class="site-footer__col" aria-labelledby="footer-info-label">
+					<h2 id="footer-info-label" class="site-footer__label">Information</h2>
 					<ul class="site-footer__list">
 						{
 							infoItems.map((item) => (
@@ -232,8 +271,21 @@ const year = new Date().getFullYear();
 						}
 					</ul>
 				</nav>
+				<nav class="site-footer__sp-menu" aria-label="フッターメニュー">
+					{
+						mobileFooterItems.map((item) => (
+							<a
+								class="site-footer__sp-link"
+								href={item.url}
+								target={item.target}
+							>
+								{item.label}
+							</a>
+						))
+					}
+				</nav>
 			</div>
-			<p class="site-footer__copyright wrap">
+			<p class="site-footer__copyright">
 				© {year} ピアノプライマリー
 			</p>
 		</footer>
@@ -253,6 +305,7 @@ const year = new Date().getFullYear();
 				nav.addEventListener("click", function (event) {
 					if (event.target.closest("a")) {
 						toggle.setAttribute("aria-expanded", "false");
+						toggle.setAttribute("aria-label", "メニューを開く");
 						nav.classList.remove("is-open");
 						document.body.classList.remove("nav-open");
 					}
