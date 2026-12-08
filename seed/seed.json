@@ -13,6 +13,24 @@
 	},
 	"collections": [
 		{
+			"slug": "access_page",
+			"label": "アクセスページ",
+			"labelSingular": "アクセスページ",
+			"supports": ["drafts", "revisions"],
+			"fields": [
+				{ "slug": "title", "label": "ページタイトル", "type": "string", "required": true },
+				{ "slug": "description", "label": "検索結果の説明", "type": "text" },
+				{ "slug": "studio_name", "label": "教室名", "type": "string" },
+				{ "slug": "address", "label": "住所", "type": "string" },
+				{ "slug": "directions_summary", "label": "交通・駐車場の概要", "type": "string" },
+				{ "slug": "directions", "label": "アクセスの説明", "type": "text" },
+				{ "slug": "map_url", "label": "Google マップ埋め込み URL", "type": "string" },
+				{ "slug": "map_placeholder", "label": "地図がない場合の表示", "type": "string" },
+				{ "slug": "button_label", "label": "ボタンのテキスト", "type": "string" },
+				{ "slug": "button_url", "label": "ボタンのリンク", "type": "string" }
+			]
+		},
+		{
 			"slug": "school_features",
 			"label": "教室の特長",
 			"labelSingular": "教室の特長",
@@ -404,6 +422,25 @@
 		}
 	],
 	"content": {
+		"access_page": [
+			{
+				"id": "access-page",
+				"slug": "access",
+				"status": "published",
+				"data": {
+					"title": "アクセス",
+					"description": "ピアノプライマリーへのアクセス。川崎市中原区宮内2-15-15、武蔵小杉駅からバスで10分程度、駐車場あり。",
+					"studio_name": "ピアノプライマリー",
+					"address": "川崎市中原区宮内2-15-15",
+					"directions_summary": "武蔵小杉駅からバスで10分程度。駐車場あり。",
+					"directions": "武蔵小杉駅からバスでお越しください。お車でお越しの方は駐車場をご利用いただけます。場所が分からない場合はお気軽にお問い合わせください。",
+					"map_url": "",
+					"map_placeholder": "地図は準備中です。",
+					"button_label": "体験レッスンをお申し込み",
+					"button_url": "/trial"
+				}
+			}
+		],
 		"school_features": [
 			{ "id": "feature-teachers", "slug": "qualified-teachers", "status": "published", "data": { "title": "ヤマハ講師資格のある先生", "description": "音楽の資格を持つ先生のレッスンを、グランドピアノで受けられます。", "order": 1 } },
 			{ "id": "feature-solfege", "slug": "solfege", "status": "published", "data": { "title": "ソルフェージュを中心に", "description": "聴く力、歌う力、弾く力を育て、楽しく音楽を楽しめるようお手伝いいたします。", "order": 2 } },
