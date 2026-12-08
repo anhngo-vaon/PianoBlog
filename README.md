@@ -465,6 +465,15 @@ Với cơ sở dữ liệu khác chưa có mục này, chạy
 `node scripts/setup-beginners-page.mjs http://localhost:4322 contact_settings`
 với URL admin phù hợp; script không ghi đè nội dung hiện có.
 
+## Chỉnh sửa trang Access
+
+Trong EmDash admin, mở **アクセスページ**, chọn mục `access`, sửa nội dung rồi
+xuất bản. Trường Google Maps nhận URL nhúng HTTPS bắt đầu bằng
+`https://www.google.com/maps/embed`, không phải toàn bộ mã iframe.
+Với cơ sở dữ liệu chưa có mục này, chạy
+`node scripts/setup-beginners-page.mjs http://localhost:4322 access_page`
+với URL admin phù hợp; script không ghi đè nội dung hiện có.
+
 ## Chỉnh sửa đặc điểm của lớp học
 
 Trong EmDash admin, mở **教室の特長** để thêm hoặc sửa từng thẻ trên trang chủ.

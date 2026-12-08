@@ -6,12 +6,12 @@ import { fileURLToPath } from "node:url";
 const url = process.argv[2];
 const collectionSlug = process.argv[3] || "beginners_page";
 if (!url) {
-	console.error("Usage: node scripts/setup-beginners-page.mjs <EmDash URL> [beginners_page|contact_settings|school_features]");
+	console.error("Usage: node scripts/setup-beginners-page.mjs <EmDash URL> [beginners_page|contact_settings|school_features|access_page]");
 	process.exit(1);
 }
 
 const seed = JSON.parse(readFileSync(new URL("../seed/seed.json", import.meta.url), "utf8"));
-if (!["beginners_page", "contact_settings", "school_features"].includes(collectionSlug)) {
+if (!["beginners_page", "contact_settings", "school_features", "access_page"].includes(collectionSlug)) {
 	console.error("Unsupported collection.");
 	process.exit(1);
 }
