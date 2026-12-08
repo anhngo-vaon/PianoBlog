@@ -16,7 +16,6 @@ const [
 	}),
 	getEmDashCollection("posts", {
 		orderBy: { date: "desc" },
-		limit: 3,
 	}),
 ]);
 
@@ -314,7 +313,7 @@ const archChars = [
 				}
 			</div>
 
-			<div class="carousel-controls" aria-label="お知らせのスクロール操作"><span class="carousel-controls__line"></span><button type="button" data-scroll-target="news-carousel" data-direction="-1" aria-label="前へ">‹</button><button type="button" data-scroll-target="news-carousel" data-direction="1" aria-label="次へ">›</button></div>
+			<div class="carousel-controls" aria-label="お知らせのスクロール操作"><span class="carousel-controls__line"></span><button type="button" data-scroll-target="news-carousel" data-direction="-1" aria-label="前へ"><img src="/images/design/arrow-rose.svg" alt="" width="6" height="12" /></button><button type="button" data-scroll-target="news-carousel" data-direction="1" aria-label="次へ"><img src="/images/design/arrow-white.svg" alt="" width="6" height="12" /></button></div>
 			<a class="btn btn-outline btn--lg band-more-btn" href="/blog">
 				<span>すべての記事を見る</span>
 				<span class="btn__arrow" aria-hidden="true">
@@ -433,16 +432,69 @@ const archChars = [
 					))
 				}
 			</div>
-			<div class="carousel-controls" aria-label="教室の特長のスクロール操作"><span class="carousel-controls__line"></span><button type="button" data-scroll-target="features-carousel" data-direction="-1" aria-label="前へ">‹</button><button type="button" data-scroll-target="features-carousel" data-direction="1" aria-label="次へ">›</button></div>
+			<div class="carousel-controls" aria-label="教室の特長のスクロール操作"><span class="carousel-controls__line"></span><button type="button" data-scroll-target="features-carousel" data-direction="-1" aria-label="前へ"><img src="/images/design/arrow-rose.svg" alt="" width="6" height="12" /></button><button type="button" data-scroll-target="features-carousel" data-direction="1" aria-label="次へ"><img src="/images/design/arrow-white.svg" alt="" width="6" height="12" /></button></div>
 		</div>
 	</section>
 
 	<script>
-		document.querySelectorAll<HTMLButtonElement>("[data-scroll-target]").forEach((button) => {
-			button.addEventListener("click", () => {
-				const target = document.getElementById(button.dataset.scrollTarget ?? "");
-				if (target) target.scrollBy({ left: (target.querySelector<HTMLElement>("article")?.offsetWidth ?? 300) * Number(button.dataset.direction), behavior: "smooth" });
+		document.querySelectorAll<HTMLElement>("#news-carousel, #features-carousel").forEach((carousel) => {
+			const controls = carousel.parentElement?.querySelector<HTMLElement>(".carousel-controls");
+			const line = controls?.querySelector<HTMLElement>(".carousel-controls__line");
+			const buttons = controls?.querySelectorAll<HTMLButtonElement>("[data-scroll-target]");
+			let startX = 0;
+			let startScroll = 0;
+			let dragging = false;
+			let moved = false;
+
+			const updateControls = () => {
+				const maxScroll = Math.max(0, carousel.scrollWidth - carousel.clientWidth);
+				const thumbWidth = carousel.scrollWidth ? Math.min(100, carousel.clientWidth / carousel.scrollWidth * 100) : 100;
+				const position = maxScroll ? Math.max(0, Math.min(1, carousel.scrollLeft / maxScroll)) : 0;
+				line?.style.setProperty("--thumb-width", `${thumbWidth}%`);
+				line?.style.setProperty("--thumb-offset", `${position * (100 - thumbWidth)}%`);
+				buttons?.forEach((button) => {
+					button.disabled = Number(button.dataset.direction) < 0 ? carousel.scrollLeft <= 1 : carousel.scrollLeft >= maxScroll - 1;
+				});
+			};
+
+			buttons?.forEach((button) => button.addEventListener("click", () => {
+				const card = carousel.querySelector<HTMLElement>("article");
+				const gap = Number.parseFloat(getComputedStyle(carousel).columnGap) || 0;
+				carousel.scrollBy({ left: ((card?.offsetWidth ?? 300) + gap) * Number(button.dataset.direction), behavior: "smooth" });
+			}));
+
+			// Touch and trackpads retain the browser's native scrolling and momentum.
+			carousel.addEventListener("pointerdown", (event) => {
+				if (event.pointerType !== "mouse" || event.button !== 0 || carousel.scrollWidth <= carousel.clientWidth) return;
+				startX = event.clientX;
+				startScroll = carousel.scrollLeft;
+				dragging = true;
+				moved = false;
 			});
+			window.addEventListener("pointermove", (event) => {
+				if (!dragging) return;
+				const distance = event.clientX - startX;
+				if (Math.abs(distance) > 5) {
+					moved = true;
+					carousel.classList.add("is-dragging");
+				}
+				if (moved) carousel.scrollLeft = startScroll - distance;
+			});
+			window.addEventListener("pointerup", () => {
+				dragging = false;
+				carousel.classList.remove("is-dragging");
+			});
+			carousel.addEventListener("click", (event) => {
+				if (moved) {
+					event.preventDefault();
+					event.stopPropagation();
+					moved = false;
+				}
+			}, true);
+			carousel.addEventListener("dragstart", (event) => event.preventDefault());
+			carousel.addEventListener("scroll", updateControls, { passive: true });
+			new ResizeObserver(updateControls).observe(carousel);
+			updateControls();
 		});
 	</script>
 </Base>

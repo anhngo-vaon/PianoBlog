@@ -6,9 +6,17 @@
 .news-band .post-grid { margin-bottom: 0; }
 .news-band .post-card, .features-grid .feature-card { flex: 0 0 min(470px, 85%); scroll-snap-align: start; }
 .carousel-controls { display: flex; align-items: center; gap: 16px; width: 100%; margin: 48px 0; }
-.carousel-controls__line { flex: 1; height: 3px; background: linear-gradient(to right, #a6475f 10%, #edc6cf 10%); }
-.carousel-controls button { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid #e3b7c1; border-radius: 50%; background: white; color: #a6475f; font-size: 24px; cursor: pointer; }
+.carousel-controls__line { position: relative; flex: 1; height: 3px; background: #edc6cf; }
+.carousel-controls__line::after { content: ''; position: absolute; inset-block: 0; left: var(--thumb-offset, 0%); width: var(--thumb-width, 100%); background: #a6475f; }
+.carousel-controls button { position: relative; flex: 0 0 46px; width: 46px; height: 46px; padding: 0; border: 1px solid #e3b7c1; border-radius: 50%; background: white; color: #a6475f; cursor: pointer; }
+.carousel-controls button img { position: absolute; inset: 0; display: block; width: 6px; height: 12px; margin: auto; }
+.carousel-controls button[data-direction="-1"] img { transform: rotate(180deg); }
 .carousel-controls button:last-child { background: #a6475f; color: white; }
+.carousel-controls button:disabled { opacity: .45; cursor: default; }
+@media (pointer: fine) {
+  .news-band .post-grid, .features-grid { cursor: grab; }
+  .news-band .post-grid.is-dragging, .features-grid.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+}
 .features-band .carousel-controls { margin-bottom: 0; }
 .price-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .price-card { display: flex; flex-direction: row; align-items: center; gap: 16px; min-height: 117px; padding: 14px 18px; text-align: left; }
@@ -64,7 +72,7 @@
   .hero__title-main span { font-size: inherit; }
   .news-band .post-card, .features-grid .feature-card { flex-basis: 280px; }
   .carousel-controls { margin: 24px 0; }
-  .carousel-controls button { width: 40px; height: 40px; }
+  .carousel-controls button { flex-basis: 40px; width: 40px; height: 40px; }
   .price-grid { grid-template-columns: 1fr; gap: 12px; }
   .price-card { padding: 12px; min-height: 102px; }
   .price-card__photo { width: 68px; height: 68px; }
