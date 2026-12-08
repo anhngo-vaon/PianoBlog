@@ -32,6 +32,15 @@ try {
 	if (url.protocol === "https:" && url.hostname === "www.google.com" && url.pathname.startsWith("/maps/embed")) mapUrl = url.href;
 } catch { /* An empty or invalid URL keeps the placeholder visible. */ }
 const buttonUrl = /^(\/(?!\/)|https?:\/\/)/i.test(page.button_url) ? page.button_url : "/trial";
+const { entry: contactSettings, error: contactError, cacheHint: contactHint } = await getEmDashEntry("contact_settings", "contact");
+if (contactError) console.error("Could not load LINE contact settings:", contactError);
+if (!contactError && Astro.cache?.enabled) Astro.cache.set(contactHint);
+const lineValue = (contactSettings?.data as { line_url?: string } | undefined)?.line_url?.trim();
+let lineUrl: string | undefined;
+try {
+	const url = new URL(lineValue ?? "");
+	if (url.protocol === "https:") lineUrl = url.href;
+} catch { /* The LINE button stays disabled until a valid URL is configured. */ }
 ---
 
 <Base title={page.title} description={page.description}>
@@ -54,6 +63,22 @@ const buttonUrl = /^(\/(?!\/)|https?:\/\/)/i.test(page.button_url) ? page.button
 			</address>
 			<div class="access__content"><p>{page.directions}</p></div>
 			<a class="btn btn-primary access__cta" href={buttonUrl}>{page.button_label}</a>
+			{lineUrl ? (
+				<a class="btn btn-outline access__line" href={lineUrl} target="_blank" rel="noopener noreferrer">LINEで気軽にご相談ください</a>
+			) : (
+				<button class="btn btn-outline access__line" type="button" disabled>LINEで気軽にご相談ください</button>
+			)}
 		</div>
 	</div>
 </Base>
+
+<style>
+	.access__line {
+		width: 100%;
+		margin-top: 14px;
+	}
+	.access__line:disabled {
+		opacity: .55;
+		cursor: not-allowed;
+	}
+</style>

@@ -59,6 +59,7 @@
 .course-benefits p { margin: 0; font-size: 12px; line-height: 1.7; }
 .course-card__actions, .design-cta { display: flex; flex-wrap: wrap; gap: 14px; }
 .course-card__actions { margin-top: 24px; }
+.course-card__actions .btn:disabled, .design-cta .btn:disabled { opacity: .55; cursor: not-allowed; }
 .design-cta { justify-content: center; padding: 72px 24px 96px; }
 .beginner-message { display: grid; grid-template-columns: 460px 1fr; gap: 64px; align-items: start; padding: 48px 0; }
 .beginner-message__photo { display: grid; place-items: center; height: 550px; border-radius: 230px 230px 24px 24px; background: #efdbd8; box-shadow: 18px 18px 0 #f8e1e5; color: #806c6c; font-size: 13px; }

@@ -13,6 +13,28 @@
 	},
 	"collections": [
 		{
+			"slug": "school_features",
+			"label": "教室の特長",
+			"labelSingular": "教室の特長",
+			"supports": ["drafts", "revisions"],
+			"fields": [
+				{ "slug": "title", "label": "タイトル", "type": "string", "required": true },
+				{ "slug": "description", "label": "説明", "type": "text" },
+				{ "slug": "image", "label": "画像", "type": "image" },
+				{ "slug": "order", "label": "表示順", "type": "integer" }
+			]
+		},
+		{
+			"slug": "contact_settings",
+			"label": "LINE連絡先",
+			"labelSingular": "LINE連絡先",
+			"supports": ["drafts", "revisions"],
+			"fields": [
+				{ "slug": "title", "label": "設定名", "type": "string", "required": true },
+				{ "slug": "line_url", "label": "LINE公式アカウントのURL", "type": "string" }
+			]
+		},
+		{
 			"slug": "beginners_page",
 			"label": "はじめての方へ",
 			"labelSingular": "はじめての方へ",
@@ -382,6 +404,14 @@
 		}
 	],
 	"content": {
+		"school_features": [
+			{ "id": "feature-teachers", "slug": "qualified-teachers", "status": "published", "data": { "title": "ヤマハ講師資格のある先生", "description": "音楽の資格を持つ先生のレッスンを、グランドピアノで受けられます。", "order": 1 } },
+			{ "id": "feature-solfege", "slug": "solfege", "status": "published", "data": { "title": "ソルフェージュを中心に", "description": "聴く力、歌う力、弾く力を育て、楽しく音楽を楽しめるようお手伝いいたします。", "order": 2 } },
+			{ "id": "feature-all-ages", "slug": "all-ages", "status": "published", "data": { "title": "0歳から大人まで", "description": "個人レッスンの他、リトミック教室、幼児グループレッスン(4人まで)、大人のレッスンがあります。", "order": 3 } }
+		],
+		"contact_settings": [
+			{ "id": "contact-settings", "slug": "contact", "status": "published", "data": { "title": "LINE連絡先" } }
+		],
 		"beginners_page": [
 			{
 				"id": "beginners-page",

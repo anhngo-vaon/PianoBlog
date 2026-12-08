@@ -9,6 +9,7 @@ import { formatPrice } from "../utils/format";
 const [
 	{ entries: lessons, cacheHint: lessonsHint },
 	{ entries: posts, cacheHint: postsHint },
+	{ entries: points, error: pointsError, cacheHint: pointsHint },
 ] = await Promise.all([
 	getEmDashCollection("lessons", {
 		orderBy: { order: "asc" },
@@ -16,11 +17,17 @@ const [
 	getEmDashCollection("posts", {
 		orderBy: { date: "desc" },
 	}),
+	getEmDashCollection("school_features", {
+		status: "published",
+		orderBy: { order: "asc" },
+	}),
 ]);
 
+if (pointsError) console.error("Could not load school features:", pointsError);
 if (Astro.cache?.enabled) {
 	Astro.cache.set(lessonsHint);
 	Astro.cache.set(postsHint);
+	if (!pointsError) Astro.cache.set(pointsHint);
 }
 
 const termsByPost = await getTermsForEntries(
@@ -34,29 +41,11 @@ function categoryOf(post: (typeof posts)[number]) {
 	return term ? { slug: term.slug, label: term.label } : null;
 }
 
-const points = [
-	{
-		num: "01",
-		title: "ヤマハ講師資格のある先生",
-		text: "音楽の資格を持つ先生のレッスンを、グランドピアノで受けられます。",
-		image: "/images/design/feature-01.png",
-		alt: "グランドピアノのある明るいレッスン室",
-	},
-	{
-		num: "02",
-		title: "ソルフェージュを中心に",
-		text: "聴く力、歌う力、弾く力を育て、楽しく音楽を楽しめるようお手伝いいたします。",
-		image: "/images/design/feature-02.png",
-		alt: "楽譜と鉛筆が置かれた温かいデスク",
-	},
-	{
-		num: "03",
-		title: "0歳から大人まで",
-		text: "個人レッスンの他、リトミック教室、幼児グループレッスン(4人まで)、大人のレッスンがあります。",
-		image: "/images/design/feature-03.png",
-		alt: "発表会のステージに並ぶグランドピアノ",
-	},
-];
+const featureImageFallbacks: Record<string, string> = {
+	"qualified-teachers": "/images/design/feature-01.png",
+	solfege: "/images/design/feature-02.png",
+	"all-ages": "/images/design/feature-03.png",
+};
 
 const lessonImageFallbacks: Record<string, string> = {
 	"little-primary": "/images/design/lesson-little-primary.png",
@@ -387,7 +376,7 @@ const archChars = [
 		</div>
 	</section>
 
-	<section class="band features-band" aria-labelledby="features-heading">
+	{points.length > 0 && <section class="band features-band" aria-labelledby="features-heading">
 		<div class="staff-deco staff-deco--top" aria-hidden="true">
 			<img class="staff-deco__img--pc only-pc" src="/images/design/staff-pattern-top-pc.svg" alt="" width="1440" height="120" />
 			<img class="staff-deco__img--tab only-tab" src="/images/design/staff-pattern-top-tab.svg" alt="" width="1024" height="120" />
@@ -406,24 +395,24 @@ const archChars = [
 
 			<div class="features-grid" id="features-carousel" tabindex="0">
 				{
-					points.map((point) => (
+					points.map((point, index) => (
 						<article class="feature-card">
 							<div class="feature-card__media">
-								<img
+								<Media
 									class="feature-card__img"
-									src={point.image}
-									alt={point.alt}
-									loading="lazy"
+									image={point.data.image}
+									fallbackSrc={featureImageFallbacks[point.id]}
+									alt={point.data.image?.alt || point.data.title}
 								/>
 								<div class="feature-card__badge">
 									<span class="feature-card__badge-label">POINT</span>
-									<span class="feature-card__badge-num">{point.num}</span>
+									<span class="feature-card__badge-num">{String(index + 1).padStart(2, "0")}</span>
 								</div>
 							</div>
 							<div class="feature-card__body">
-								<h3 class="feature-card__title">{point.title}</h3>
+								<h3 class="feature-card__title">{point.data.title}</h3>
 								<div class="feature-card__rule" aria-hidden="true"></div>
-								<p class="feature-card__text">{point.text}</p>
+								<p class="feature-card__text">{point.data.description}</p>
 							</div>
 						</article>
 					))
@@ -431,7 +420,7 @@ const archChars = [
 			</div>
 			<div class="carousel-controls" aria-label="教室の特長のスクロール操作"><span class="carousel-controls__line"></span><button type="button" data-scroll-target="features-carousel" data-direction="-1" aria-label="前へ"><img src="/images/design/arrow-rose.svg" alt="" width="6" height="12" /></button><button type="button" data-scroll-target="features-carousel" data-direction="1" aria-label="次へ"><img src="/images/design/arrow-white.svg" alt="" width="6" height="12" /></button></div>
 		</div>
-	</section>
+	</section>}
 
 	<script>
 		document.querySelectorAll<HTMLElement>("#news-carousel, #features-carousel").forEach((carousel) => {

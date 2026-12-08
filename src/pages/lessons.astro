@@ -1,5 +1,5 @@
 ﻿---
-import { getEmDashCollection } from "emdash";
+import { getEmDashCollection, getEmDashEntry } from "emdash";
 import Base from "../layouts/Base.astro";
 import "../styles/theme.css";
 import Media from "../components/Media.astro";
@@ -7,6 +7,15 @@ import { formatPrice } from "../utils/format";
 
 const { entries: lessons, cacheHint } = await getEmDashCollection("lessons", { orderBy: { order: "asc" } });
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const { entry: contactSettings, error: contactError, cacheHint: contactHint } = await getEmDashEntry("contact_settings", "contact");
+if (contactError) console.error("Could not load LINE contact settings:", contactError);
+if (!contactError && Astro.cache?.enabled) Astro.cache.set(contactHint);
+const lineValue = (contactSettings?.data as { line_url?: string } | undefined)?.line_url?.trim();
+let lineUrl: string | undefined;
+try {
+  const url = new URL(lineValue ?? "");
+  if (url.protocol === "https:") lineUrl = url.href;
+} catch { /* Leave the button disabled until a valid LINE URL is configured. */ }
 const images: Record<string, string> = {
   "little-primary": "/images/design/lesson-little-primary.png",
   individual: "/images/design/lesson-individual.png",
@@ -35,6 +44,6 @@ const images: Record<string, string> = {
         </article>
       ))}
     </div>
-    <div class="design-cta"><a class="btn btn-primary" href="/trial">体験レッスン・お問い合わせ</a><a class="btn btn-outline" href="/contact">お問い合わせ</a></div>
+    <div class="design-cta"><a class="btn btn-primary" href="/trial">体験レッスン・お問い合わせ</a>{lineUrl ? <a class="btn btn-outline" href={lineUrl} target="_blank" rel="noopener noreferrer">LINEで気軽にご相談ください</a> : <button class="btn btn-outline" type="button" disabled>LINEで気軽にご相談ください</button>}</div>
   </div></section>
 </Base>

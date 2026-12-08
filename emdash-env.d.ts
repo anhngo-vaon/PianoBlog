@@ -30,6 +30,20 @@ export interface BeginnersPage {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface ContactSetting {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  line_url?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface Faq {
   id: string;
   slug: string | null;
@@ -117,13 +131,31 @@ export interface Schedule {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface SchoolFeature {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  description?: string;
+  image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  order?: number;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 declare module "emdash" {
   interface EmDashCollections {
     beginners_page: BeginnersPage;
+    contact_settings: ContactSetting;
     faqs: Faq;
     gallery: Gallery;
     lessons: Lesson;
     posts: Post;
     schedule: Schedule;
+    school_features: SchoolFeature;
   }
 }
