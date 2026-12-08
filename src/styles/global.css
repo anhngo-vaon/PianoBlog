@@ -3210,3 +3210,37 @@ ol {
 		animation-duration: 0.01ms !important;
 	}
 }
+
+/* Shared navigation and wordmark. */
+@media (min-width: 768px) {
+  .branding__link { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .branding__name { font-family: Georgia, serif; font-weight: 700; font-style: italic; letter-spacing: -.02em; background: linear-gradient(90deg, #a6475f 0 36%, #2e1a1e 36%); color: transparent; background-clip: text; }
+  .branding__sub { font-size: 0; letter-spacing: .12em; }
+  .branding__sub::before { content: '—  PIANO SCHOOL ・ ピアノ教室'; font-size: 10px; }
+}
+@media (min-width: 960px) {
+  .site-nav__list > li:not(:has(a[href="/beginners"], a[href="/lessons"], a[href="/blog"], a[href="/access"])) { display: none; }
+}
+@media (min-width: 1200px) and (max-width: 1450px) {
+  .site-header__inner { gap: 10px; padding-inline: 24px; }
+  .site-nav, .site-nav__list { gap: 2px; }
+  .site-nav__list a { padding-inline: 7px; font-size: 13px; }
+  .site-nav__cta { padding-inline: 16px; font-size: 14px; }
+}
+@media (max-width: 767px) {
+  .site-header__sp-sprig { display: none; }
+  .site-header, .site-header--home { padding: 12px 12px 8px; border: 0; background: #fbe7eb; }
+  .site-header__inner, .site-header:not(.site-header--home) .site-header__inner { position: relative; justify-content: space-between; padding: 6px 6px 6px 20px; border: 1px solid rgba(166,71,95,.12); border-radius: 999px; background: rgba(255,255,255,.85); }
+  .site-header__sp-brand { align-items: flex-start; text-align: left; }
+  .site-header__sp-name, .site-header:not(.site-header--home) .site-header__sp-name { font-family: Georgia, serif; font-size: 22px; font-weight: 700; font-style: italic; line-height: 1.1; background: linear-gradient(90deg, #a6475f 0 36%, #2e1a1e 36%); color: transparent; background-clip: text; }
+  .site-header__sp-kana { font-size: 0; line-height: 1; }
+  .site-header__sp-kana::after { content: 'PIANO SCHOOL'; font-size: 7px; letter-spacing: .12em; }
+  .site-header__sp-tagline { display: none; }
+  .site-header--home { padding-bottom: 42px; }
+  .site-header--home .site-header__sp-tagline { position: absolute; top: calc(100% + 8px); left: 50%; display: inline-flex; padding: 0; transform: translateX(-50%); }
+  .nav-toggle, .site-header--home .nav-toggle:not([aria-expanded="true"]) { position: relative; inset: auto; flex: 0 0 42px; width: 42px; height: 42px; margin-left: auto; border-radius: 50%; background: #a6475f; backdrop-filter: none; }
+  .nav-toggle::before { content: 'MENU'; position: absolute; right: calc(100% + 10px); color: #a6475f; font: 600 13px var(--font-display); letter-spacing: .12em; white-space: nowrap; }
+  .nav-toggle__icon { filter: brightness(0) invert(1); }
+  .nav-toggle[aria-expanded="true"] { position: fixed; inset: 18px 18px auto auto; background: #a6475f; }
+  .nav-toggle__close { color: white; }
+}

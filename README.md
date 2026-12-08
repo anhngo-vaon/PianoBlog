@@ -443,6 +443,36 @@ Lưu ý:
 - Responsive: container 1180px, breakpoint 899px / 599px; menu mobile có toggle.
 - Font tải từ Google Fonts trong `src/layouts/Base.astro`.
 
+## Chỉnh sửa trang dành cho người mới
+
+Trong EmDash admin, mở **はじめての方へ** và chỉnh sửa bài có slug
+`beginners`. Bạn có thể thay tiêu đề, ảnh đại diện, lời giới thiệu, chữ ký và
+nút đăng ký học thử. Nút LINE dùng URL trong mục **LINE連絡先**. Với nội dung
+lời chào, dùng một dòng trống để tách các đoạn;
+sau khi chỉnh sửa, xuất bản để cập nhật trang `/beginners`.
+
+Với cơ sở dữ liệu đã tồn tại nhưng chưa có mục này, đăng nhập EmDash CLI rồi
+chạy `node scripts/setup-beginners-page.mjs http://localhost:4322` (thay URL
+cho đúng môi trường). Script chỉ thêm các trường còn thiếu và không ghi đè
+nội dung đã có. Seed chỉ tự áp dụng khi tạo cơ sở dữ liệu mới.
+
+## Cấu hình liên kết LINE
+
+Trong EmDash admin, mở **LINE連絡先**, chọn mục `contact` và nhập URL HTTPS của
+tài khoản LINE vào trường **LINE公式アカウントのURL**, sau đó xuất bản. Nút LINE
+trên trang khóa học chỉ hoạt động sau khi URL hợp lệ được cấu hình.
+Với cơ sở dữ liệu khác chưa có mục này, chạy
+`node scripts/setup-beginners-page.mjs http://localhost:4322 contact_settings`
+với URL admin phù hợp; script không ghi đè nội dung hiện có.
+
+## Chỉnh sửa đặc điểm của lớp học
+
+Trong EmDash admin, mở **教室の特長** để thêm hoặc sửa từng thẻ trên trang chủ.
+Mỗi thẻ có tiêu đề, mô tả, ảnh và số thứ tự; chỉ thẻ đã xuất bản được hiển thị.
+Để thêm collection vào cơ sở dữ liệu đã có, chạy
+`node scripts/setup-beginners-page.mjs http://localhost:4322 school_features`
+với URL phù hợp. Script không ghi đè các thẻ đã có.
+
 ## Xử lý sự cố
 
 | Triệu chứng | Nguyên nhân / cách xử lý |

@@ -2,13 +2,14 @@
 import Base from "../layouts/Base.astro";
 import PageHeader from "../components/PageHeader.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
+import { getEmDashCollection } from "emdash";
 
-const courses = [
-	"幼児音楽クラブ（0歳〜）",
-	"少人数グループ（園児）",
-	"個人ピアノレッスン",
-	"大人のピアノレッスン",
-];
+const { entries: courses, error, cacheHint } = await getEmDashCollection("lessons", {
+	status: "published",
+	orderBy: { order: "asc" },
+});
+if (error) throw error;
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 ---
 
 <Base
@@ -33,14 +34,15 @@ const courses = [
 								<input
 									type="radio"
 									name="course"
-									value={course}
+									value={course.data.title}
 									checked={index === 0}
 								/>
-								<span>{course}</span>
+								<span>{course.data.title}</span>
 							</label>
 						))
 					}
 				</div>
+				{courses.length === 0 && <p class="form-note">現在、選択できるコースはありません。ご質問は下記にご記入ください。</p>}
 			</div>
 
 			<div class="form-field">
