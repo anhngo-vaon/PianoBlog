@@ -1,69 +1,51 @@
----
+﻿---
 import { getEmDashCollection } from "emdash";
 import Base from "../layouts/Base.astro";
+import "../styles/theme.css";
 import Media from "../components/Media.astro";
-import PageHeader from "../components/PageHeader.astro";
-import Breadcrumbs from "../components/Breadcrumbs.astro";
 import { formatPrice } from "../utils/format";
 
-const { entries: lessons, cacheHint } = await getEmDashCollection("lessons", {
-	orderBy: { order: "asc" },
-});
-
+const { entries: lessons, cacheHint } = await getEmDashCollection("lessons", { orderBy: { order: "asc" } });
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
-
-const lessonImageFallbacks: Record<string, string> = {
-	"primary-club": "/images/design/primary-club.png",
-	"little-primary": "/images/design/feature-02.png",
-	individual: "/images/design/feature-01.png",
-	adult: "/images/design/feature-03.png",
+const images: Record<string, string> = {
+  "primary-club": "/images/design/lesson-primary-club.png",
+  "little-primary": "/images/design/lesson-little-primary.png",
+  individual: "/images/design/lesson-individual.png",
+  adult: "/images/design/lesson-adult.png",
 };
+const benefits = [
+  ["1 音感", "美しいお歌やピアノの音を聴き、音感を育てます。"],
+  ["2 運動", "手を叩いたり体を動かしたりしながら、リズムを感じます。"],
+  ["3 知育", "数字や言葉に触れ、想像力や学びに向かう姿勢を育てます。"],
+  ["4 社会性と協調性", "お返事やごっこ遊びを通して、お友だちとの関わりを学びます。"],
+];
 ---
-
-<Base
-	title="レッスンと料金"
-	description="ピアノプライマリーのレッスンコースと料金。親子リトミック、幼児グループ、個人ピアノ、大人のピアノレッスンをご用意しています。"
->
-	<PageHeader eyebrow="LESSON & PRICE" title="レッスンと料金" />
-	<Breadcrumbs items={[{ label: "レッスンと料金" }]} />
-
-	<div class="wrap lessons-list">
-		{
-			lessons.map((lesson) => (
-				<article class="lesson-row">
-					<div class="lesson-row__media">
-						<Media
-							image={lesson.data.image}
-							variant={(lesson.data.art as any) || "rose"}
-							fallbackSrc={lessonImageFallbacks[lesson.id]}
-							alt={lesson.data.title}
-						/>
-					</div>
-					<div>
-						<p class="lesson-row__target">{lesson.data.target}</p>
-						<h2 class="lesson-row__title">{lesson.data.title}</h2>
-						<div class="lesson-row__text">
-							<p>{lesson.data.description}</p>
-						</div>
-						<div class="lesson-row__meta">
-							<div>
-								<p class="lesson-row__label">料金</p>
-								<p class="lesson-row__price">{formatPrice(lesson.data.price)}</p>
-							</div>
-							<div>
-								<p class="lesson-row__label">回数・時間</p>
-								<p class="lesson-row__unit">{lesson.data.unit}</p>
-							</div>
-							<a class="btn btn-primary lesson-row__cta" href="/trial">
-								このコースを体験
-							</a>
-						</div>
-						{lesson.data.note && (
-							<p class="lesson-row__note">{lesson.data.note}</p>
-						)}
-					</div>
-				</article>
-			))
-		}
-	</div>
+<Base title="レッスンと料金" description="ピアノプライマリーのレッスンコースと料金。親子リトミック、幼児グループ、個人ピアノ、大人のレッスン。">
+  <header class="design-page-title">
+    <nav aria-label="パンくずリスト"><a href="/">HOME</a> ＞ <span aria-current="page">レッスンと料金</span></nav>
+    <p>Lessons &amp; Fees</p><h1>レッスンと料金</h1>
+    <div>個人レッスンの他、リトミック教室、幼児グループレッスンに大人まで、あなたのレッスンがあります。</div>
+  </header>
+  <section class="course-section band"><div class="frame course-frame">
+    <nav class="course-tabs" aria-label="コース一覧">
+      {lessons.map((lesson, i) => <a href={`#${lesson.id}`}>{String(i + 1).padStart(2, "0")} {lesson.data.title} ↓</a>)}
+    </nav>
+    <div class="course-list">
+      {lessons.map((lesson, i) => (
+        <article id={lesson.id} class:list={["course-card", i % 2 === 1 && "course-card--reverse"]}>
+          <div class="course-card__media"><Media image={lesson.data.image} variant={(lesson.data.art as any) || "rose"} fallbackSrc={images[lesson.id]} alt={lesson.data.title} /></div>
+          <div class="course-card__body">
+            <div class="course-card__top"><span>{String(i + 1).padStart(2, "0")}</span><span class="course-card__badge">{lesson.data.target}</span></div>
+            <h2>{lesson.data.title}</h2>
+            <dl class="course-card__pricing"><div><dt>料金</dt><dd class="course-card__price">{formatPrice(lesson.data.price)}</dd></div><div><dt>回数・時間</dt><dd>{lesson.data.unit}</dd></div></dl>
+            {lesson.data.description && <p class="course-card__description">{lesson.data.description}</p>}
+            {lesson.id === "primary-club" && <div class="course-benefits">{benefits.map(([title, text]) => <div><h3>{title}</h3><p>{text}</p></div>)}</div>}
+            {lesson.data.note && <p class="course-card__note">{lesson.data.note}</p>}
+            <div class="course-card__actions"><a class="btn btn-primary" href="/trial">このコースで体験レッスン</a><a class="btn btn-outline" href="/contact">お問い合わせ</a></div>
+          </div>
+        </article>
+      ))}
+    </div>
+    <div class="design-cta"><a class="btn btn-primary" href="/trial">体験レッスン・お問い合わせ</a><a class="btn btn-outline" href="/contact">お問い合わせ</a></div>
+  </div></section>
 </Base>

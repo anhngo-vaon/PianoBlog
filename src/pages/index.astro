@@ -1,6 +1,7 @@
 ---
 import { getEmDashCollection, getTermsForEntries } from "emdash";
 import Base from "../layouts/Base.astro";
+import "../styles/theme.css";
 import Media from "../components/Media.astro";
 import PostCard from "../components/PostCard.astro";
 import { formatPrice } from "../utils/format";
@@ -149,7 +150,7 @@ const archChars = [
 			<div class="hero__copy">
 				<p class="hero__eyebrow">川崎市中原区・武蔵小杉近辺</p>
 				<h1 class="hero__heading-group">
-					<span class="hero__title-main">ピアノが弾けたら<br />いいな！</span>
+					<span class="hero__title-main">ピアノが弾けたら<br /><span>いいな！</span></span>
 					<span class="hero__title-sub">を叶えていくお教室</span>
 				</h1>
 				<p class="hero__lead">
@@ -279,7 +280,7 @@ const archChars = [
 		</div>
 	</section>
 
-	<section class="band features-band" aria-labelledby="features-heading">
+	<section class="band news-band" aria-labelledby="news-heading">
 		<div class="staff-deco staff-deco--top" aria-hidden="true">
 			<img class="staff-deco__img--pc only-pc" src="/images/design/staff-pattern-top-pc.svg" alt="" width="1440" height="120" />
 			<img class="staff-deco__img--tab only-tab" src="/images/design/staff-pattern-top-tab.svg" alt="" width="1024" height="120" />
@@ -291,39 +292,42 @@ const archChars = [
 			<img class="staff-deco__img--sp only-sp" src="/images/design/staff-pattern-bottom-sp.svg" alt="" width="375" height="90" />
 		</div>
 
-		<div class="band__inner">
+		<div class="band__inner news-band__inner">
 			<div class="section-heading">
-				<h2 id="features-heading" class="section-heading__ja">教室の特長</h2>
+				<p class="section-heading__en">BLOG</p>
+				<h2 id="news-heading" class="section-heading__ja">教室からのお知らせ</h2>
 			</div>
 
-			<div class="features-grid">
+			<div class="post-grid" id="news-carousel" tabindex="0">
 				{
-					points.map((point) => (
-						<article class="feature-card">
-							<div class="feature-card__media">
-								<img
-									class="feature-card__img"
-									src={point.image}
-									alt={point.alt}
-									loading="lazy"
-								/>
-								<div class="feature-card__badge">
-									<span class="feature-card__badge-label">POINT</span>
-									<span class="feature-card__badge-num">{point.num}</span>
-								</div>
-							</div>
-							<div class="feature-card__body">
-								<h3 class="feature-card__title">{point.title}</h3>
-								<div class="feature-card__rule" aria-hidden="true"></div>
-								<p class="feature-card__text">{point.text}</p>
-							</div>
-						</article>
+					posts.map((post, index) => (
+						<PostCard
+							post={post}
+							category={categoryOf(post)}
+							fallbackSrc={
+								postImageFallbacks[post.id] ??
+								postIndexFallbacks[index % postIndexFallbacks.length]
+							}
+							compactOnMobile={false}
+						/>
 					))
 				}
 			</div>
+
+			<div class="carousel-controls" aria-label="お知らせのスクロール操作"><span class="carousel-controls__line"></span><button type="button" data-scroll-target="news-carousel" data-direction="-1" aria-label="前へ">‹</button><button type="button" data-scroll-target="news-carousel" data-direction="1" aria-label="次へ">›</button></div>
+			<a class="btn btn-outline btn--lg band-more-btn" href="/blog">
+				<span>すべての記事を見る</span>
+				<span class="btn__arrow" aria-hidden="true">
+					<img
+						src="/images/design/arrow-rose.svg"
+						alt=""
+						width="6"
+						height="12"
+					/>
+				</span>
+			</a>
 		</div>
 	</section>
-
 	<section class="band lessons-band" aria-labelledby="lessons-heading">
 		<div class="section-divider" aria-hidden="true">
 			<img class="section-divider__pc only-pc" src="/images/design/divider-pc.svg" alt="" width="1440" height="16" />
@@ -351,7 +355,7 @@ const archChars = [
 			<div class="price-grid">
 				{
 					lessons.map((lesson, index) => (
-						<a class="price-card" href="/lessons">
+						<a class="price-card" href={`/lessons#${lesson.id}`}>
 							<div class="price-card__photo">
 								<Media
 									image={lesson.data.image}
@@ -363,11 +367,11 @@ const archChars = [
 									alt={lesson.data.title}
 								/>
 							</div>
-							<h3 class="price-card__title">{lesson.data.title}</h3>
+							<div class="price-card__content"><h3 class="price-card__title">{lesson.data.title}</h3>
 							<p class="price-card__sub">{lesson.data.target}</p>
 							<div class="price-card__rule" aria-hidden="true"></div>
 							<p class="price-card__price">{formatPrice(lesson.data.price)}</p>
-							<p class="price-card__note">{lesson.data.unit}</p>
+							<p class="price-card__note">{lesson.data.unit}</p></div>
 						</a>
 					))
 				}
@@ -387,7 +391,7 @@ const archChars = [
 		</div>
 	</section>
 
-	<section class="band club-band" aria-labelledby="club-heading">
+	<section class="band features-band" aria-labelledby="features-heading">
 		<div class="staff-deco staff-deco--top" aria-hidden="true">
 			<img class="staff-deco__img--pc only-pc" src="/images/design/staff-pattern-top-pc.svg" alt="" width="1440" height="120" />
 			<img class="staff-deco__img--tab only-tab" src="/images/design/staff-pattern-top-tab.svg" alt="" width="1024" height="120" />
@@ -399,109 +403,46 @@ const archChars = [
 			<img class="staff-deco__img--sp only-sp" src="/images/design/staff-pattern-bottom-sp.svg" alt="" width="375" height="90" />
 		</div>
 
-		<div class="band__inner club__grid">
-			<div class="club__media">
-				<img
-					src="/images/design/primary-club.png"
-					alt="幼児音楽クラブ プライマリークラブの楽器とレッスン室"
-					loading="lazy"
-				/>
-			</div>
-			<div class="club__body">
-				<p class="club__eyebrow">PRIMARY CLUB</p>
-				<h2 id="club-heading" class="club__title">
-					幼児音楽クラブ<br />「プライマリークラブ」
-				</h2>
-				<p class="club__lead">
-					0〜3歳（未就園児）のお子さまに向けて、様々な要素を含む音楽のレッスンを行なっています。親子で一緒に取り組みます。お子さまの成長を感じていただける内容です。
-				</p>
-
-				<div class="club__items">
-					<div class="club__item">
-						<h3 class="club__item-title">1 音感</h3>
-						<p class="club__item-text">
-							美しいお歌をきいたり、ピアノの音を聞いたりすることで、音感を育てます。
-						</p>
-					</div>
-					<div class="club__item">
-						<h3 class="club__item-title">2 運動</h3>
-						<p class="club__item-text">
-							手を叩いたり、体を動かすリトミックです。リズムを感じ、体を動かすことを覚えます。
-						</p>
-					</div>
-					<div class="club__item">
-						<h3 class="club__item-title">3 知育</h3>
-						<p class="club__item-text">
-							数字や言葉を学ぶ、想像力や知育の時間があります。学びに向かう姿勢を育てます。
-						</p>
-					</div>
-					<div class="club__item">
-						<h3 class="club__item-title">4 社会性と協調性</h3>
-						<p class="club__item-text">
-							お返事をしたり、ごっこ遊びを通して、お友だちとの関わりを学びます。
-						</p>
-					</div>
-				</div>
-
-				<div class="club__box">
-					<div>
-						<p class="club__box-label">レッスン曜日と時間</p>
-						<p class="club__box-value">水曜日 10:00〜（45分間）</p>
-					</div>
-					<div>
-						<p class="club__box-label">料金</p>
-						<p class="club__box-value">¥3,500／3回・1ヶ月</p>
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
-
-	<section class="band news-band" aria-labelledby="news-heading">
-		<div class="staff-deco staff-deco--top" aria-hidden="true">
-			<img class="staff-deco__img--pc only-pc" src="/images/design/staff-pattern-top-pc.svg" alt="" width="1440" height="120" />
-			<img class="staff-deco__img--tab only-tab" src="/images/design/staff-pattern-top-tab.svg" alt="" width="1024" height="120" />
-			<img class="staff-deco__img--sp only-sp" src="/images/design/staff-pattern-top-sp.svg" alt="" width="375" height="90" />
-		</div>
-		<div class="staff-deco staff-deco--bottom" aria-hidden="true">
-			<img class="staff-deco__img--pc only-pc" src="/images/design/staff-pattern-bottom-pc.svg" alt="" width="1440" height="120" />
-			<img class="staff-deco__img--tab only-tab" src="/images/design/staff-pattern-bottom-tab.svg" alt="" width="1024" height="120" />
-			<img class="staff-deco__img--sp only-sp" src="/images/design/staff-pattern-bottom-sp.svg" alt="" width="375" height="90" />
-		</div>
-
-		<div class="band__inner news-band__inner">
+		<div class="band__inner">
 			<div class="section-heading">
-				<p class="section-heading__en">BLOG</p>
-				<h2 id="news-heading" class="section-heading__ja">教室からのお知らせ</h2>
+				<h2 id="features-heading" class="section-heading__ja">教室の特長</h2>
 			</div>
 
-			<div class="post-grid">
+			<div class="features-grid" id="features-carousel" tabindex="0">
 				{
-					posts.map((post, index) => (
-						<PostCard
-							post={post}
-							category={categoryOf(post)}
-							fallbackSrc={
-								postImageFallbacks[post.id] ??
-								postIndexFallbacks[index % postIndexFallbacks.length]
-							}
-							compactOnMobile={true}
-						/>
+					points.map((point) => (
+						<article class="feature-card">
+							<div class="feature-card__media">
+								<img
+									class="feature-card__img"
+									src={point.image}
+									alt={point.alt}
+									loading="lazy"
+								/>
+								<div class="feature-card__badge">
+									<span class="feature-card__badge-label">POINT</span>
+									<span class="feature-card__badge-num">{point.num}</span>
+								</div>
+							</div>
+							<div class="feature-card__body">
+								<h3 class="feature-card__title">{point.title}</h3>
+								<div class="feature-card__rule" aria-hidden="true"></div>
+								<p class="feature-card__text">{point.text}</p>
+							</div>
+						</article>
 					))
 				}
 			</div>
-
-			<a class="btn btn-outline btn--lg band-more-btn" href="/blog">
-				<span>すべての記事を見る</span>
-				<span class="btn__arrow" aria-hidden="true">
-					<img
-						src="/images/design/arrow-rose.svg"
-						alt=""
-						width="6"
-						height="12"
-					/>
-				</span>
-			</a>
+			<div class="carousel-controls" aria-label="教室の特長のスクロール操作"><span class="carousel-controls__line"></span><button type="button" data-scroll-target="features-carousel" data-direction="-1" aria-label="前へ">‹</button><button type="button" data-scroll-target="features-carousel" data-direction="1" aria-label="次へ">›</button></div>
 		</div>
 	</section>
+
+	<script>
+		document.querySelectorAll<HTMLButtonElement>("[data-scroll-target]").forEach((button) => {
+			button.addEventListener("click", () => {
+				const target = document.getElementById(button.dataset.scrollTarget ?? "");
+				if (target) target.scrollBy({ left: (target.querySelector<HTMLElement>("article")?.offsetWidth ?? 300) * Number(button.dataset.direction), behavior: "smooth" });
+			});
+		});
+	</script>
 </Base>

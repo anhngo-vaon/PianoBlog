@@ -55,6 +55,10 @@ const navItems = (menuResult.data?.items ?? []).map((item) => ({
 	target: item.target,
 }));
 
+if (!navItems.some((item) => item.url.replace(/\/$/, "") === "/beginners")) {
+	navItems.splice(navItems[0]?.url === "/" ? 1 : 0, 0, { label: "はじめての方へ", url: "/beginners", target: undefined });
+}
+
 const footerItems = (footerMenuResult.data?.items ?? []).map((item) => ({
 	label: item.label,
 	url: item.url,
