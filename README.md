@@ -443,6 +443,18 @@ Lưu ý:
 - Responsive: container 1180px, breakpoint 899px / 599px; menu mobile có toggle.
 - Font tải từ Google Fonts trong `src/layouts/Base.astro`.
 
+## Chỉnh sửa trang dành cho người mới
+
+Trong EmDash admin, mở **はじめての方へ** và chỉnh sửa bài có slug
+`beginners`. Bạn có thể thay tiêu đề, ảnh đại diện, lời giới thiệu, chữ ký và
+hai nút liên hệ. Với nội dung lời chào, dùng một dòng trống để tách các đoạn;
+sau khi chỉnh sửa, xuất bản để cập nhật trang `/beginners`.
+
+Với cơ sở dữ liệu đã tồn tại nhưng chưa có mục này, đăng nhập EmDash CLI rồi
+chạy `node scripts/setup-beginners-page.mjs http://localhost:4322` (thay URL
+cho đúng môi trường). Script chỉ thêm các trường còn thiếu và không ghi đè
+nội dung đã có. Seed chỉ tự áp dụng khi tạo cơ sở dữ liệu mới.
+
 ## Xử lý sự cố
 
 | Triệu chứng | Nguyên nhân / cách xử lý |

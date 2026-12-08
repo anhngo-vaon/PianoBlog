@@ -13,6 +13,27 @@
 	},
 	"collections": [
 		{
+			"slug": "beginners_page",
+			"label": "はじめての方へ",
+			"labelSingular": "はじめての方へ",
+			"supports": ["drafts", "revisions"],
+			"fields": [
+				{ "slug": "title", "label": "ページタイトル", "type": "string", "required": true },
+				{ "slug": "eyebrow", "label": "ページの英語見出し", "type": "string" },
+				{ "slug": "description", "label": "検索結果の説明文", "type": "text" },
+				{ "slug": "image", "label": "代表写真", "type": "image" },
+				{ "slug": "message_eyebrow", "label": "挨拶の英語見出し", "type": "string" },
+				{ "slug": "message_title", "label": "挨拶の見出し", "type": "string" },
+				{ "slug": "lead", "label": "挨拶のリード文", "type": "string" },
+				{ "slug": "body", "label": "挨拶の本文（空行で段落を分けます）", "type": "text" },
+				{ "slug": "signature", "label": "署名", "type": "string" },
+				{ "slug": "primary_label", "label": "体験レッスンボタンの文言", "type": "string" },
+				{ "slug": "primary_url", "label": "体験レッスンボタンのリンク", "type": "string" },
+				{ "slug": "secondary_label", "label": "お問い合わせボタンの文言", "type": "string" },
+				{ "slug": "secondary_url", "label": "お問い合わせボタンのリンク", "type": "string" }
+			]
+		},
+		{
 			"slug": "posts",
 			"label": "ブログ記事",
 			"labelSingular": "記事",
@@ -293,7 +314,7 @@
 				},
 				{
 					"type": "custom",
-					"label": "レッスン",
+					"label": "レッスンと料金",
 					"url": "/lessons"
 				},
 				{
@@ -361,6 +382,27 @@
 		}
 	],
 	"content": {
+		"beginners_page": [
+			{
+				"id": "beginners-page",
+				"slug": "beginners",
+				"status": "published",
+				"data": {
+					"title": "はじめての方へ",
+					"eyebrow": "For Beginners",
+					"description": "ピアノプライマリーから、はじめての方へのメッセージ。",
+					"message_eyebrow": "Message",
+					"message_title": "代表挨拶",
+					"lead": "音楽を楽しむ時間を、ご一緒に。",
+					"body": "ピアノプライマリーでは、はじめての方も安心して音楽に親しめるよう、一人ひとりに合わせたレッスンを大切にしています。\n\n小さなお子さまから大人の方まで、それぞれの「弾いてみたい」を応援します。お気軽にお問い合わせください。",
+					"signature": "ピアノプライマリー",
+					"primary_label": "体験レッスン・お問い合わせ",
+					"primary_url": "/trial",
+					"secondary_label": "お問い合わせ",
+					"secondary_url": "/contact"
+				}
+			}
+		],
 		"posts": [
 			{
 				"id": "post-202508-recital",
@@ -669,7 +711,7 @@
 			{
 				"id": "lesson-primary-club",
 				"slug": "primary-club",
-				"status": "published",
+				"status": "draft",
 				"data": {
 					"title": "プライマリークラブ・幼児音楽クラブ（リトミック）",
 					"target": "0歳〜未就園児対象",

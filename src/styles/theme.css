@@ -20,7 +20,7 @@
 .features-band .carousel-controls { margin-bottom: 0; }
 .price-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .price-card { display: flex; flex-direction: row; align-items: center; gap: 16px; min-height: 117px; padding: 14px 18px; text-align: left; }
-.price-card__photo { width: 80px; height: 80px; }
+.lessons-band .price-card__photo { width: 104px; height: 104px; border-radius: 12px; }
 .price-card__content { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; flex: 1; }
 .price-card__title { order: 2; width: 100%; font-size: 17px; }
 .price-card__sub { order: 1; width: 100%; color: #a6475f; font-size: 11px; }
@@ -62,6 +62,7 @@
 .design-cta { justify-content: center; padding: 72px 24px 96px; }
 .beginner-message { display: grid; grid-template-columns: 460px 1fr; gap: 64px; align-items: start; padding: 48px 0; }
 .beginner-message__photo { display: grid; place-items: center; height: 550px; border-radius: 230px 230px 24px 24px; background: #efdbd8; box-shadow: 18px 18px 0 #f8e1e5; color: #806c6c; font-size: 13px; }
+.beginner-message__photo img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .beginner-message__body { padding-top: 24px; color: #5a4146; font-size: 15px; line-height: 2; }
 .beginner-message__body h2 { margin: 12px 0 24px; color: #2e1a1e; font: 700 36px var(--font-serif); }
 .beginner-message__body h2::after { content: ''; display: block; width: 48px; height: 2px; margin-top: 22px; background: #a6475f; }
@@ -75,7 +76,7 @@
   .carousel-controls button { flex-basis: 40px; width: 40px; height: 40px; }
   .price-grid { grid-template-columns: 1fr; gap: 12px; }
   .price-card { padding: 12px; min-height: 102px; }
-  .price-card__photo { width: 68px; height: 68px; }
+  .lessons-band .price-card__photo { width: 80px; height: 80px; border-radius: 10px; }
   .price-card__title { font-size: 14px; }
   .price-card__price { font-size: 22px; }
   .frame { width: calc(100% - 32px); }
@@ -96,23 +97,4 @@
   .beginner-message__photo { width: calc(100% - 10px); height: 410px; box-shadow: 10px 10px 0 #f8e1e5; }
   .beginner-message__body { padding: 0; }
   .beginner-message__body h2 { font-size: 26px; }
-}
-/* Shared navigation and wordmark on the three redesigned pages. */
-@media (min-width: 768px) {
-  .branding__link { flex-direction: column; align-items: flex-start; gap: 2px; }
-  .branding__name { font-family: Georgia, serif; font-weight: 700; font-style: italic; letter-spacing: -.02em; background: linear-gradient(90deg, #a6475f 0 36%, #2e1a1e 36%); color: transparent; background-clip: text; }
-  .branding__sub { font-size: 0; letter-spacing: .12em; }
-  .branding__sub::before { content: '—  PIANO SCHOOL ・ ピアノ教室'; font-size: 10px; }
-}
-@media (min-width: 1200px) and (max-width: 1450px) {
-  .site-header__inner { gap: 10px; padding-inline: 24px; }
-  .site-nav, .site-nav__list { gap: 2px; }
-  .site-nav__list a { padding-inline: 7px; font-size: 13px; }
-  .site-nav__cta { padding-inline: 16px; font-size: 14px; }
-}
-@media (max-width: 767px) {
-  .site-header__sp-sprig { display: none; }
-  .site-header__sp-name { font-family: Georgia, serif; font-weight: 700; font-style: italic; }
-  .site-header__sp-kana { font-size: 0; }
-  .site-header__sp-kana::after { content: '—  PIANO SCHOOL ・ ピアノ教室'; font-size: 10px; letter-spacing: .12em; }
 }

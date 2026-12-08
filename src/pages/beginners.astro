@@ -1,21 +1,49 @@
 ﻿---
 import Base from "../layouts/Base.astro";
+import { getEmDashEntry } from "emdash";
+import { Image } from "emdash/ui";
 import "../styles/theme.css";
+
+const defaults = {
+  title: "はじめての方へ",
+  eyebrow: "For Beginners",
+  description: "ピアノプライマリーから、はじめての方へのメッセージ。",
+  message_eyebrow: "Message",
+  message_title: "代表挨拶",
+  lead: "音楽を楽しむ時間を、ご一緒に。",
+  body: "ピアノプライマリーでは、はじめての方も安心して音楽に親しめるよう、一人ひとりに合わせたレッスンを大切にしています。\n\n小さなお子さまから大人の方まで、それぞれの「弾いてみたい」を応援します。お気軽にお問い合わせください。",
+  signature: "ピアノプライマリー",
+  primary_label: "体験レッスン・お問い合わせ",
+  primary_url: "/trial",
+  secondary_label: "お問い合わせ",
+  secondary_url: "/contact",
+};
+type BeginnerPage = Partial<typeof defaults> & {
+  image?: { id: string; src?: string; alt?: string; width?: number; height?: number } | null;
+};
+const { entry, error, cacheHint } = await getEmDashEntry("beginners_page", "beginners");
+if (error) console.error("Could not load beginners page from EmDash:", error);
+if (!error && Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const data = entry?.data as BeginnerPage | undefined;
+const page = { ...defaults, ...Object.fromEntries(Object.entries(data ?? {}).filter(([, value]) => typeof value === "string")) };
+const paragraphs = page.body.split(/\r?\n\s*\r?\n/).filter((paragraph) => paragraph.trim());
+const safeUrl = (url: string, fallback: string) => /^(\/(?!\/)|https?:\/\/)/i.test(url) ? url : fallback;
 ---
-<Base title="はじめての方へ" description="ピアノプライマリーから、はじめての方へのメッセージ。">
+<Base title={page.title} description={page.description}>
   <header class="design-page-title">
-    <nav aria-label="パンくずリスト"><a href="/">HOME</a> ＞ <span aria-current="page">はじめての方へ</span></nav>
-    <p>For Beginners</p><h1>はじめての方へ</h1>
+    <nav aria-label="パンくずリスト"><a href="/">HOME</a> ＞ <span aria-current="page">{page.title}</span></nav>
+    <p>{page.eyebrow}</p><h1>{page.title}</h1>
   </header>
   <section class="band"><div class="frame beginner-message">
-    <div class="beginner-message__photo" role="img" aria-label="代表写真準備中">代表写真</div>
+    <div class="beginner-message__photo">
+      {data?.image ? <Image image={data.image} /> : <img src="/images/design/beginner-representative-sample.png" alt="ピアノ教室の代表写真のサンプル" width="460" height="550" />}
+    </div>
     <div class="beginner-message__body">
-      <p class="beginner-message__eyebrow">Message</p><h2>代表挨拶</h2>
-      <p class="beginner-message__lead">音楽を楽しむ時間を、ご一緒に。</p>
-      <p>ピアノプライマリーでは、はじめての方も安心して音楽に親しめるよう、一人ひとりに合わせたレッスンを大切にしています。</p>
-      <p>小さなお子さまから大人の方まで、それぞれの「弾いてみたい」を応援します。お気軽にお問い合わせください。</p>
-      <p class="beginner-message__signature">ピアノプライマリー</p>
+      <p class="beginner-message__eyebrow">{page.message_eyebrow}</p><h2>{page.message_title}</h2>
+      <p class="beginner-message__lead">{page.lead}</p>
+      {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      <p class="beginner-message__signature">{page.signature}</p>
     </div>
   </div></section>
-  <div class="design-cta"><a class="btn btn-primary" href="/trial">体験レッスン・お問い合わせ</a><a class="btn btn-outline" href="/contact">お問い合わせ</a></div>
+  <div class="design-cta"><a class="btn btn-primary" href={safeUrl(page.primary_url, "/trial")}>{page.primary_label}</a><a class="btn btn-outline" href={safeUrl(page.secondary_url, "/contact")}>{page.secondary_label}</a></div>
 </Base>

@@ -59,7 +59,6 @@ const points = [
 ];
 
 const lessonImageFallbacks: Record<string, string> = {
-	"primary-club": "/images/design/lesson-primary-club.png",
 	"little-primary": "/images/design/lesson-little-primary.png",
 	individual: "/images/design/lesson-individual.png",
 	adult: "/images/design/lesson-adult.png",
@@ -351,7 +350,7 @@ const archChars = [
 
 			<div class="price-grid">
 				{
-					lessons.filter((lesson) => lesson.id !== "primary-club").slice(0, 4).map((lesson, index) => (
+					lessons.slice(0, 4).map((lesson, index) => (
 						<a class="price-card" href={`/lessons#${lesson.id}`}>
 							<div class="price-card__photo">
 								<Media

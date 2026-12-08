@@ -5,6 +5,31 @@
 
 import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock } from "emdash";
 
+export interface BeginnersPage {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  eyebrow?: string;
+  description?: string;
+  image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  message_eyebrow?: string;
+  message_title?: string;
+  lead?: string;
+  body?: string;
+  signature?: string;
+  primary_label?: string;
+  primary_url?: string;
+  secondary_label?: string;
+  secondary_url?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface Faq {
   id: string;
   slug: string | null;
@@ -94,6 +119,7 @@ export interface Schedule {
 
 declare module "emdash" {
   interface EmDashCollections {
+    beginners_page: BeginnersPage;
     faqs: Faq;
     gallery: Gallery;
     lessons: Lesson;
