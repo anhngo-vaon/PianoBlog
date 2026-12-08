@@ -41,6 +41,11 @@ function categoryOf(post: (typeof posts)[number]) {
 	return term ? { slug: term.slug, label: term.label } : null;
 }
 
+function lessonTitle(title: string) {
+	const match = title.match(/^(.+?)\s*([（(].*[）)])$/);
+	return match ? { main: match[1].trim(), detail: match[2] } : { main: title, detail: "" };
+}
+
 const featureImageFallbacks: Record<string, string> = {
 	"qualified-teachers": "/images/design/feature-01.png",
 	solfege: "/images/design/feature-02.png",
@@ -352,11 +357,14 @@ const archChars = [
 									alt={lesson.data.title}
 								/>
 							</div>
-							<div class="price-card__content"><h3 class="price-card__title">{lesson.data.title}</h3>
-							<p class="price-card__sub">{lesson.data.target}</p>
-							<div class="price-card__rule" aria-hidden="true"></div>
-							<p class="price-card__price">{formatPrice(lesson.data.price)}</p>
-							<p class="price-card__note">{lesson.data.unit}</p></div>
+							<div class="price-card__content">
+								<div class="price-card__heading">
+									<h3 class="price-card__title">{lessonTitle(lesson.data.title).main}</h3>
+									{lessonTitle(lesson.data.title).detail && <p class="price-card__detail">{lessonTitle(lesson.data.title).detail}</p>}
+								</div>
+								<p class="price-card__sub">{lesson.data.target}</p>
+								<div class="price-card__pricing"><p class="price-card__price">{formatPrice(lesson.data.price)}</p><p class="price-card__note">{lesson.data.unit}</p></div>
+							</div>
 						</a>
 					))
 				}

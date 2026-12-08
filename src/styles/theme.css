@@ -1,6 +1,6 @@
 ﻿/* Figma OP1 v2: home, course listing and beginner introduction. */
 .hero__title-main span { color: #c83e6e; font-size: 1.25em; }
-.news-band { background: var(--paper); }
+.band.news-band { background: #fffaf5; }
 .news-band .post-grid, .features-grid { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .news-band .post-grid::-webkit-scrollbar, .features-grid::-webkit-scrollbar { display: none; }
 .news-band .post-grid { margin-bottom: 0; }
@@ -18,15 +18,17 @@
   .news-band .post-grid.is-dragging, .features-grid.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 }
 .features-band .carousel-controls { margin-bottom: 0; }
-.price-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-.price-card { display: flex; flex-direction: row; align-items: center; gap: 16px; min-height: 117px; padding: 14px 18px; text-align: left; }
-.lessons-band .price-card__photo { width: 104px; height: 104px; border-radius: 12px; }
-.price-card__content { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; flex: 1; }
-.price-card__title { order: 2; width: 100%; font-size: 17px; }
-.price-card__sub { order: 1; width: 100%; color: #a6475f; font-size: 11px; }
-.price-card__rule { display: none; }
-.price-card__price { order: 3; font-size: 25px; }
-.price-card__note { order: 4; font-size: 11px; }
+.lessons-band .price-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+.lessons-band .price-card { display: flex; flex-direction: row; align-items: stretch; gap: 24px; min-width: 0; min-height: 148px; padding: 16px 28px 16px 16px; border-radius: 18px; text-align: left; }
+.lessons-band .price-card__photo { width: 120px; height: auto; min-height: 116px; align-self: stretch; border-radius: 12px; }
+.lessons-band .price-card__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lessons-band .price-card__content { display: flex; flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; }
+.lessons-band .price-card__title { width: 100%; margin: 0; font-size: 20px; line-height: 1.35; }
+.lessons-band .price-card__detail { margin: 2px 0 0; color: #5a4146; font-size: 12px; line-height: 1.4; }
+.lessons-band .price-card__sub { width: 100%; margin: 0; color: #a6475f; font-size: 12px; line-height: 1.4; }
+.lessons-band .price-card__pricing { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.lessons-band .price-card__price { margin: 0; font-size: 28px; line-height: 1.3; }
+.lessons-band .price-card__note { margin: 0; font-size: 12.5px; line-height: 1.5; }
 .frame { width: min(1200px, calc(100% - 48px)); margin-inline: auto; }
 .design-page-title { padding: 64px 24px; text-align: center; background: url('/images/design/staff-pattern-top-pc.svg') center 72% / 100% auto no-repeat, linear-gradient(#fbe7eb, #fffaf5); }
 .design-page-title nav { color: #795d61; font-size: 12px; }
@@ -75,11 +77,13 @@
   .news-band .post-card, .features-grid .feature-card { flex-basis: 280px; }
   .carousel-controls { margin: 24px 0; }
   .carousel-controls button { flex-basis: 40px; width: 40px; height: 40px; }
-  .price-grid { grid-template-columns: 1fr; gap: 12px; }
-  .price-card { padding: 12px; min-height: 102px; }
-  .lessons-band .price-card__photo { width: 80px; height: 80px; border-radius: 10px; }
-  .price-card__title { font-size: 14px; }
-  .price-card__price { font-size: 22px; }
+  .lessons-band .price-grid { grid-template-columns: 1fr; gap: 12px; }
+  .lessons-band .price-card { gap: 14px; min-height: 0; padding: 14px; }
+  .lessons-band .price-card__photo { width: 84px; min-height: 110px; }
+  .lessons-band .price-card__content { gap: 4px; }
+  .lessons-band .price-card__title { font-size: 16px; }
+  .lessons-band .price-card__pricing { flex-direction: column; align-items: flex-start; }
+  .lessons-band .price-card__price { font-size: 24px; }
   .frame { width: calc(100% - 32px); }
   .design-page-title { padding: 32px 16px 36px; }
   .design-page-title > p { font-size: 18px; }
