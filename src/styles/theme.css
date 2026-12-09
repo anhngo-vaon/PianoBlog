@@ -112,8 +112,11 @@
   .hero .hero__arch-char { font-size: 27px; }
   .hero .hero__arch-char:nth-child(n+9) { color: #c83e6e; font-size: 31px; }
   .hero .hero__sp-sub { align-self: center; }
+  .staff-deco--top { width: 100%; }
+  .staff-deco--top .staff-deco__img--sp { width: 100%; height: auto; }
   .news-band .post-card, .features-grid .feature-card { flex-basis: 280px; }
   .news-band .post-grid, .band .features-grid { gap: 12px; }
+  .news-band .post-grid, .features-band .features-grid { align-self: flex-start; width: calc(100% + var(--gutter)); }
   .band.news-band .post-grid { margin-bottom: 0; }
   .news-band .post-card__media { height: 170px; }
   .news-band .post-card__body { gap: 4px; padding: 14px 16px 18px; }
