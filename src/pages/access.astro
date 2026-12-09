@@ -1,8 +1,8 @@
 ---
 import { getEmDashEntry } from "emdash";
 import Base from "../layouts/Base.astro";
-import PageHeader from "../components/PageHeader.astro";
-import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Media from "../components/Media.astro";
+import "../styles/theme.css";
 
 const defaults = {
 	title: "アクセス",
@@ -11,6 +11,7 @@ const defaults = {
 	address: "川崎市中原区宮内2-15-15",
 	directions_summary: "武蔵小杉駅からバスで10分程度。駐車場あり。",
 	directions: "武蔵小杉駅からバスでお越しください。お車でお越しの方は駐車場をご利用いただけます。場所が分からない場合はお気軽にお問い合わせください。",
+	parking: "",
 	map_url: "",
 	map_placeholder: "地図は準備中です。",
 	button_label: "体験レッスンをお申し込み",
@@ -24,6 +25,8 @@ const data = entry?.data as Partial<typeof defaults> | undefined;
 const page = { ...defaults, ...Object.fromEntries(
 	Object.entries(data ?? {}).filter(([, value]) => typeof value === "string"),
 ) };
+const studioImage = (entry?.data as { image?: { id: string; src?: string; alt?: string } } | undefined)?.image;
+const parking = page.parking || (/駐車場あり/.test(page.directions_summary) ? "あり" : "");
 
 // Only embed Google Maps URLs; the CMS stores a URL, never arbitrary iframe HTML.
 let mapUrl: string | undefined;
@@ -44,41 +47,89 @@ try {
 ---
 
 <Base title={page.title} description={page.description}>
-	<PageHeader eyebrow="ACCESS" title={page.title} />
-	<Breadcrumbs items={[{ label: page.title }]} />
+	<header class="access-title">
+		<picture class="access-title__staff" aria-hidden="true">
+			<source media="(max-width: 767px)" srcset="/images/design/schedule-staff-sp.svg" />
+			<source media="(max-width: 1199px)" srcset="/images/design/schedule-staff-tab.svg" />
+			<img src="/images/design/schedule-staff-pc.svg" alt="" width="1440" height="120" />
+		</picture>
+		<nav aria-label="パンくずリスト"><a href="/">HOME</a> ＞ <span aria-current="page">{page.title}</span></nav>
+		<p class="access-title__en">Access</p>
+		<h1>{page.title}</h1>
+		<p class="access-title__description">{page.directions_summary}</p>
+	</header>
 
-	<div class="wrap access">
-		<div class="access__map">
+	<section class="access-content" aria-label={page.title}>
+		<div class="access-layout">
+		<div class="access-map">
 			{mapUrl ? (
 				<iframe src={mapUrl} title={page.title} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
 			) : (
-				<p class="access__map-pending">{page.map_placeholder}</p>
+				<div class="access-map__placeholder"><span class="access-map__pin"><img src="/images/design/access-pin.svg" alt="" width="28" height="28" /></span><p>{page.map_placeholder}</p></div>
 			)}
 		</div>
-		<div>
-			<p class="teacher__label">{page.studio_name}</p>
-			<address class="nap nap--full">
-				<span class="nap__address">{page.address}</span>
-				<span>{page.directions_summary}</span>
-			</address>
-			<div class="access__content"><p>{page.directions}</p></div>
-			<a class="btn btn-primary access__cta" href={buttonUrl}>{page.button_label}</a>
-			{lineUrl ? (
-				<a class="btn btn-outline access__line" href={lineUrl} target="_blank" rel="noopener noreferrer">LINEで気軽にご相談ください</a>
-			) : (
-				<button class="btn btn-outline access__line" type="button" disabled>LINEで気軽にご相談ください</button>
-			)}
+		<div class="access-info">
+			<h2>{page.studio_name}</h2>
+			<dl class="access-info__list">
+				<div><dt>住所</dt><dd>{page.address}</dd></div>
+				<div><dt>アクセス</dt><dd>{page.directions_summary}</dd></div>
+				{parking && <div><dt>駐車場</dt><dd>{parking}</dd></div>}
+			</dl>
+			<p class="access-info__directions">{page.directions}</p>
+			<div class="access-info__photo"><Media image={studioImage} fallbackSrc="/images/design/access-photo.png" alt={studioImage?.alt || page.studio_name} /></div>
 		</div>
+		</div>
+	</section>
+	<div class="design-cta access-actions">
+		<a class="btn btn-primary" href={buttonUrl}>{page.button_label}</a>
+		{lineUrl ? <a class="btn btn-outline" href={lineUrl} target="_blank" rel="noopener noreferrer">LINEで気軽にご相談ください</a> : <button class="btn btn-outline" type="button" disabled>LINEで気軽にご相談ください</button>}
 	</div>
 </Base>
 
 <style>
-	.access__line {
-		width: 100%;
-		margin-top: 14px;
-	}
-	.access__line:disabled {
-		opacity: .55;
-		cursor: not-allowed;
+	.access-title { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; overflow: hidden; padding: 64px 24px; background: linear-gradient(#fbe7eb, #fffaf5); text-align: center; }
+	.access-title > :not(.access-title__staff) { position: relative; }
+	.access-title__staff { position: absolute; inset: 90px 0 auto; pointer-events: none; }
+	.access-title__staff img { display: block; width: 100%; height: 120px; object-fit: cover; }
+	.access-title nav { color: #5a4146; font-size: 12px; }
+	.access-title__en { margin: 0; color: #9a7238; font: italic 600 26px var(--font-display); letter-spacing: .06em; }
+	.access-title h1 { margin: 0; color: #2e1a1e; font: 800 40px/1.45 var(--font-serif); }
+	.access-title__description { margin: 0; color: #5a4146; font-size: 15px; line-height: 1.85; }
+	.access-content { width: min(1200px, calc(100% - 96px)); margin: 0 auto; padding: 8px 0 24px; }
+	.access-layout { display: grid; grid-template-columns: minmax(0, 680fr) minmax(0, 480fr); gap: 40px; align-items: stretch; }
+	.access-map { min-height: 540px; overflow: hidden; border: 1px solid rgba(166,71,95,.12); border-radius: 18px; background: #ede5e3; }
+	.access-map iframe { display: block; width: 100%; height: 100%; min-height: 540px; border: 0; }
+	.access-map__placeholder { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; width: 100%; height: 100%; min-height: 540px; color: #5a4146; text-align: center; }
+	.access-map__placeholder p { margin: 0; font-size: 13px; }
+	.access-map__pin { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #a6475f; }
+	.access-map__pin img { width: 28px; height: 28px; }
+	.access-info { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 36px 40px; border: 1px solid rgba(166,71,95,.12); border-radius: 18px; background: white; }
+	.access-info h2 { margin: 0; color: #2e1a1e; font: 800 24px var(--font-serif); }
+	.access-info__list { width: 100%; margin: 0; border-top: 1px solid rgba(166,71,95,.12); }
+	.access-info__list div { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgba(166,71,95,.12); }
+	.access-info__list dt { color: #a6475f; font-size: 13px; font-weight: 700; }
+	.access-info__list dd { margin: 0; color: #2e1a1e; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+	.access-info__directions { margin: 0; color: #5a4146; font-size: 13px; line-height: 1.8; white-space: pre-line; }
+	.access-info__photo { width: 100%; height: 200px; overflow: hidden; border-radius: 12px; }
+	.access-info__photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+	.access-actions { padding-top: 72px; }
+	@media (min-width: 768px) and (max-width: 1199px) { .access-layout { grid-template-columns: minmax(0, 500fr) minmax(0, 404fr); gap: 24px; } }
+	@media (max-width: 767px) {
+		.access-title { gap: 8px; padding: 32px 16px 36px; }
+		.access-title__staff { top: 60px; }
+		.access-title__en { font-size: 20px; }
+		.access-title h1 { font-size: 28px; }
+		.access-title__description { font-size: 13px; }
+		.access-content { width: calc(100% - 32px); }
+		.access-layout { display: flex; flex-direction: column; gap: 16px; }
+		.access-map { width: 100%; min-height: 240px; height: 240px; }
+		.access-map iframe, .access-map__placeholder { min-height: 240px; }
+		.access-info { width: 100%; gap: 16px; padding: 22px 20px; }
+		.access-info h2 { font-size: 20px; }
+		.access-info__list div { grid-template-columns: 72px minmax(0, 1fr); }
+		.access-info__list dt { font-size: 12px; }
+		.access-info__list dd { font-size: 14px; }
+		.access-info__photo { height: 180px; }
+		.access-actions { padding: 40px 16px 48px; }
 	}
 </style>

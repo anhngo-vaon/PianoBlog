@@ -24,6 +24,8 @@
 				{ "slug": "address", "label": "住所", "type": "string" },
 				{ "slug": "directions_summary", "label": "交通・駐車場の概要", "type": "string" },
 				{ "slug": "directions", "label": "アクセスの説明", "type": "text" },
+				{ "slug": "parking", "label": "駐車場の案内", "type": "string" },
+				{ "slug": "image", "label": "教室の写真", "type": "image" },
 				{ "slug": "map_url", "label": "Google マップ埋め込み URL", "type": "string" },
 				{ "slug": "map_placeholder", "label": "地図がない場合の表示", "type": "string" },
 				{ "slug": "button_label", "label": "ボタンのテキスト", "type": "string" },
