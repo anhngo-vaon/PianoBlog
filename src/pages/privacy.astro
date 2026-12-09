@@ -1,14 +1,20 @@
 ---
 import Base from "../layouts/Base.astro";
-import PageHeader from "../components/PageHeader.astro";
-import Breadcrumbs from "../components/Breadcrumbs.astro";
 ---
 
 <Base title="プライバシーポリシー" description="ピアノプライマリーのプライバシーポリシーです。">
-	<PageHeader eyebrow="PRIVACY POLICY" title="プライバシーポリシー" />
-	<Breadcrumbs items={[{ label: "プライバシーポリシー" }]} />
+	<header class="privacy-title">
+		<picture class="privacy-title__staff" aria-hidden="true">
+			<source media="(max-width: 767px)" srcset="/images/design/schedule-staff-sp.svg" />
+			<source media="(max-width: 1199px)" srcset="/images/design/schedule-staff-tab.svg" />
+			<img src="/images/design/schedule-staff-pc.svg" alt="" width="1440" height="120" />
+		</picture>
+		<nav aria-label="パンくずリスト"><a href="/">HOME</a> ＞ <span aria-current="page">プライバシーポリシー</span></nav>
+		<p class="privacy-title__en">Privacy Policy</p>
+		<h1>プライバシーポリシー</h1>
+	</header>
 
-	<div class="wrap page-body__inner entry-content">
+	<article class="privacy-content">
 		<h2>事業者名</h2>
 		<p>本ウェブサイトの運営事業者は下記のとおりです。</p>
 		<p class="privacy-placeholder">
@@ -65,15 +71,38 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 			当教室は、必要に応じて本プライバシーポリシーの内容を改定することがあります。改定した場合は、本ページにて内容を更新します。
 		</p>
 		<p>改定日: 2026年9月3日</p>
-	</div>
+	</article>
 </Base>
 
 <style>
+	.privacy-title { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; overflow: hidden; padding: 64px 24px; background: linear-gradient(#fbe7eb, #fffaf5); text-align: center; }
+	.privacy-title > :not(.privacy-title__staff) { position: relative; }
+	.privacy-title__staff { position: absolute; inset: 90px 0 auto; pointer-events: none; }
+	.privacy-title__staff img { display: block; width: 100%; height: 120px; object-fit: cover; }
+	.privacy-title nav { color: #5a4146; font-size: 12px; }
+	.privacy-title__en { margin: 0; color: #9a7238; font: italic 600 26px var(--font-display); letter-spacing: .06em; }
+	.privacy-title h1 { margin: 0; color: #2e1a1e; font: 800 40px/1.45 var(--font-serif); }
+	.privacy-content { width: min(900px, calc(100% - 96px)); margin: 8px auto 96px; padding: 48px 56px; border: 1px solid rgba(166,71,95,.12); border-radius: 18px; background: #fff; color: #5a4146; font-size: 15px; line-height: 1.9; overflow-wrap: anywhere; }
+	.privacy-content h2 { margin: 40px 0 14px; padding-left: 16px; border-left: 3px solid #a6475f; color: #2e1a1e; font: 700 20px/1.5 var(--font-serif); }
+	.privacy-content h2:first-child { margin-top: 0; }
+	.privacy-content p { margin: 0 0 14px; }
+	.privacy-content p:last-child { margin-bottom: 0; }
+	.privacy-content ul { margin: 0 0 14px; padding-left: 1.5em; }
+	.privacy-content li + li { margin-top: 5px; }
+	.privacy-content li::marker { color: #a6475f; }
 	.privacy-placeholder {
 		padding: 12px 16px;
 		border-left: 3px solid var(--rose-pale);
 		border-radius: 0 8px 8px 0;
 		background: var(--blush-soft);
 		color: var(--ink-2);
+	}
+	@media (max-width: 767px) {
+		.privacy-title { gap: 8px; padding: 32px 16px 36px; }
+		.privacy-title__staff { top: 60px; }
+		.privacy-title__en { font-size: 20px; }
+		.privacy-title h1 { font-size: 28px; }
+		.privacy-content { width: calc(100% - 32px); margin: 8px auto 56px; padding: 28px 20px; font-size: 14px; }
+		.privacy-content h2 { margin-top: 32px; font-size: 18px; }
 	}
 </style>

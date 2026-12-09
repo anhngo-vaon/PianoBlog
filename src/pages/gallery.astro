@@ -1,39 +1,93 @@
 ---
-import { getEmDashCollection } from "emdash";
+import { getEmDashCollection, getEmDashEntry } from "emdash";
 import Base from "../layouts/Base.astro";
 import Media from "../components/Media.astro";
-import PageHeader from "../components/PageHeader.astro";
-import Breadcrumbs from "../components/Breadcrumbs.astro";
+import "../styles/theme.css";
 
-const { entries: items, cacheHint } = await getEmDashCollection("gallery", {
-	orderBy: { order: "asc" },
-});
+const [
+  { entries: items, cacheHint },
+  { entry: contactSettings, error: contactError, cacheHint: contactHint },
+] = await Promise.all([
+  getEmDashCollection("gallery", { status: "published", orderBy: { order: "asc" } }),
+  getEmDashEntry("contact_settings", "contact"),
+]);
+if (contactError) console.error("Could not load LINE contact settings:", contactError);
+if (Astro.cache?.enabled) {
+  Astro.cache.set(cacheHint);
+  if (!contactError) Astro.cache.set(contactHint);
+}
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const lineValue = (contactSettings?.data as { line_url?: string } | undefined)?.line_url?.trim();
+let lineUrl: string | undefined;
+try {
+  const url = new URL(lineValue ?? "");
+  if (url.protocol === "https:") lineUrl = url.href;
+} catch { /* The LINE button remains unavailable until configured in the admin. */ }
+
+const photos = items.filter((item) => item.data.image && (item.data.image.id || item.data.image.src));
 ---
 
-<Base
-	title="教室のようす"
-	description="ピアノプライマリーの教室のようす。レッスン室、グランドピアノ、発表会の様子をご紹介します。"
->
-	<PageHeader eyebrow="GALLERY" title="教室のようす" />
-	<Breadcrumbs items={[{ label: "教室のようす" }]} />
+<Base title="教室のようす" description="ピアノプライマリーの教室のようす。レッスン室、グランドピアノ、発表会の様子をご紹介します。">
+  <header class="gallery-title">
+    <picture class="gallery-title__staff" aria-hidden="true">
+      <source media="(max-width: 767px)" srcset="/images/design/schedule-staff-sp.svg" />
+      <source media="(max-width: 1199px)" srcset="/images/design/schedule-staff-tab.svg" />
+      <img src="/images/design/schedule-staff-pc.svg" alt="" width="1440" height="120" />
+    </picture>
+    <nav aria-label="パンくずリスト"><a href="/">HOME</a> ＞ <span aria-current="page">ギャラリー</span></nav>
+    <p class="gallery-title__en">Gallery</p>
+    <h1>教室のようす</h1>
+    <p class="gallery-title__description">レッスン室やグランドピアノ、発表会のようすをご紹介します。</p>
+  </header>
 
-	<div class="wrap gallery-grid">
-		{
-			items.map((item) => (
-				<figure
-					class:list={[
-						"gallery-item",
-						item.data.tall && "gallery-item--tall",
-					]}
-				>
-					<Media image={item.data.image} variant={(item.data.art as any) || "rose"} />
-					<figcaption class="gallery-item__caption">
-						{item.data.caption}
-					</figcaption>
-				</figure>
-			))
-		}
-	</div>
+  <section class="gallery-content" aria-label="教室のようす">
+    <div class="gallery-photos">
+      {photos.map((item) => (
+        <figure class="gallery-photo">
+          <div class="gallery-photo__image">
+            <Media image={item.data.image} alt={item.data.image?.alt || item.data.caption || ""} />
+          </div>
+          <figcaption class="gallery-photo__caption">{item.data.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+  <div class="design-cta gallery-actions">
+    <a class="btn btn-primary" href="/trial">体験レッスン・お問い合わせ</a>
+    {lineUrl ? <a class="btn btn-outline" href={lineUrl} target="_blank" rel="noopener noreferrer">LINEで気軽にご相談ください</a> : <button class="btn btn-outline" type="button" disabled>LINEで気軽にご相談ください</button>}
+  </div>
 </Base>
+
+<style>
+  .gallery-title { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; overflow: hidden; padding: 64px 24px; background: linear-gradient(#fbe7eb, #fffaf5); text-align: center; }
+  .gallery-title > :not(.gallery-title__staff) { position: relative; }
+  .gallery-title__staff { position: absolute; inset: 90px 0 auto; pointer-events: none; }
+  .gallery-title__staff img { display: block; width: 100%; height: 120px; object-fit: cover; }
+  .gallery-title nav { color: #5a4146; font-size: 12px; }
+  .gallery-title__en { margin: 0; color: #9a7238; font: italic 600 26px var(--font-display); letter-spacing: .06em; }
+  .gallery-title h1 { margin: 0; color: #2e1a1e; font: 800 40px/1.45 var(--font-serif); }
+  .gallery-title__description { margin: 0; color: #5a4146; font-size: 15px; line-height: 1.85; }
+  .gallery-content { width: min(1200px, calc(100% - 96px)); margin: 0 auto; padding: 8px 0 24px; }
+  .gallery-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
+  .gallery-photo { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; }
+  .gallery-photo__image { overflow: hidden; aspect-ratio: 384 / 276; border-radius: 16px; }
+  .gallery-photo__image :global(img), .gallery-photo__image :global(svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .gallery-photo__caption { display: flex; align-items: center; gap: 8px; color: #2e1a1e; font: 700 16px/1.5 var(--font-serif); }
+  .gallery-photo__caption::before { content: ""; flex: 0 0 18px; height: 1px; background: #a6475f; }
+  .gallery-actions { padding-top: 72px; }
+  @media (min-width: 768px) and (max-width: 1199px) { .gallery-photos { column-gap: 16px; } }
+  @media (max-width: 767px) {
+    .gallery-title { gap: 8px; padding: 32px 16px 36px; }
+    .gallery-title__staff { top: 60px; }
+    .gallery-title__en { font-size: 20px; }
+    .gallery-title h1 { font-size: 28px; }
+    .gallery-title__description { font-size: 13px; }
+    .gallery-content { width: calc(100% - 32px); }
+    .gallery-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+    .gallery-photo { gap: 8px; }
+    .gallery-photo__image { aspect-ratio: 165 / 135; border-radius: 12px; }
+    .gallery-photo__caption { font-size: 13px; }
+    .gallery-photo__caption::before { flex-basis: 12px; }
+    .gallery-actions { padding: 40px 16px 48px; }
+  }
+</style>

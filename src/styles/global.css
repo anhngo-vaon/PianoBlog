@@ -3214,7 +3214,7 @@ ol {
 /* Shared navigation and wordmark. */
 @media (min-width: 768px) {
   .branding__link { flex-direction: column; align-items: flex-start; gap: 2px; }
-  .branding__name { font-family: Georgia, serif; font-weight: 700; font-style: italic; letter-spacing: -.02em; background: linear-gradient(90deg, #a6475f 0 36%, #2e1a1e 36%); color: transparent; background-clip: text; }
+  .branding__name { font-family: Georgia, serif; font-weight: 700; font-style: italic; letter-spacing: -.02em; background: linear-gradient(90deg, #a6475f 0 41%, #2e1a1e 41%); color: transparent; background-clip: text; }
   .branding__sub { font-size: 0; letter-spacing: .12em; }
   .branding__sub::before { content: '—  PIANO SCHOOL ・ ピアノ教室'; font-size: 10px; }
 }
@@ -3232,7 +3232,7 @@ ol {
   .site-header, .site-header--home { padding: 12px 12px 8px; border: 0; background: #fbe7eb; }
   .site-header__inner, .site-header:not(.site-header--home) .site-header__inner { position: relative; justify-content: space-between; padding: 6px 6px 6px 20px; border: 1px solid rgba(166,71,95,.12); border-radius: 999px; background: rgba(255,255,255,.85); }
   .site-header__sp-brand { align-items: flex-start; text-align: left; }
-  .site-header__sp-name, .site-header:not(.site-header--home) .site-header__sp-name { font-family: Georgia, serif; font-size: 22px; font-weight: 700; font-style: italic; line-height: 1.1; background: linear-gradient(90deg, #a6475f 0 36%, #2e1a1e 36%); color: transparent; background-clip: text; }
+  .site-header__sp-name, .site-header:not(.site-header--home) .site-header__sp-name { font-family: Georgia, serif; font-size: 22px; font-weight: 700; font-style: italic; line-height: 1.1; background: linear-gradient(90deg, #a6475f 0 41%, #2e1a1e 41%); color: transparent; background-clip: text; }
   .site-header__sp-kana { font-size: 0; line-height: 1; }
   .site-header__sp-kana::after { content: 'PIANO SCHOOL'; font-size: 7px; letter-spacing: .12em; }
   .site-header__sp-tagline { display: none; }

@@ -13,6 +13,20 @@
 	},
 	"collections": [
 		{
+			"slug": "about_page",
+			"label": "教室紹介ページ",
+			"labelSingular": "教室紹介ページ",
+			"supports": ["drafts", "revisions"],
+			"fields": [
+				{ "slug": "title", "label": "ページタイトル", "type": "string" },
+				{ "slug": "intro", "label": "ページ紹介文", "type": "text" },
+				{ "slug": "teacher_heading", "label": "講師紹介の見出し", "type": "string" },
+				{ "slug": "teacher_body", "label": "講師紹介文", "type": "text" },
+				{ "slug": "teacher_name", "label": "講師名", "type": "string" },
+				{ "slug": "teacher_image", "label": "講師紹介の写真", "type": "image" }
+			]
+		},
+		{
 			"slug": "access_page",
 			"label": "アクセスページ",
 			"labelSingular": "アクセスページ",
@@ -24,6 +38,8 @@
 				{ "slug": "address", "label": "住所", "type": "string" },
 				{ "slug": "directions_summary", "label": "交通・駐車場の概要", "type": "string" },
 				{ "slug": "directions", "label": "アクセスの説明", "type": "text" },
+				{ "slug": "parking", "label": "駐車場の案内", "type": "string" },
+				{ "slug": "image", "label": "教室の写真", "type": "image" },
 				{ "slug": "map_url", "label": "Google マップ埋め込み URL", "type": "string" },
 				{ "slug": "map_placeholder", "label": "地図がない場合の表示", "type": "string" },
 				{ "slug": "button_label", "label": "ボタンのテキスト", "type": "string" },
@@ -305,6 +321,11 @@
 					"type": "string"
 				},
 				{
+					"slug": "image",
+					"label": "曜日の代表写真",
+					"type": "image"
+				},
+				{
 					"slug": "order",
 					"label": "表示順",
 					"type": "integer",
@@ -422,6 +443,15 @@
 		}
 	],
 	"content": {
+		"about_page": [
+			{ "id": "about-page", "slug": "about", "status": "published", "data": {
+				"title": "教室と講師のご紹介",
+				"intro": "川崎市中原区のピアノ教室。はじめての方も歓迎です。",
+				"teacher_heading": "ヤマハの現役・元講師 4名が在籍",
+				"teacher_body": "レッスンは、ヤマハ講師資格を持つ講師がグランドピアノで行います。ソルフェージュを中心に、聴く・歌う・弾く力をバランスよく育てます。",
+				"teacher_name": "お名前（要ヒアリング）"
+			} }
+		],
 		"access_page": [
 			{
 				"id": "access-page",

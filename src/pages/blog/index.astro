@@ -1,24 +1,27 @@
 ---
 import {
 	getEmDashCollection,
+	getEmDashEntry,
 	getTaxonomyTermsWithCacheHint,
 	getTermsForEntries,
 } from "emdash";
 import Base from "../../layouts/Base.astro";
 import PostCard from "../../components/PostCard.astro";
-import PageHeader from "../../components/PageHeader.astro";
-import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import Pagination from "../../components/Pagination.astro";
+import "../../styles/theme.css";
+import "../../styles/blog.css";
 
 const cursor = Astro.url.searchParams.get("cursor") || undefined;
 
-const [termsResult, postsResult] = await Promise.all([
+const [termsResult, postsResult, contactResult] = await Promise.all([
 	getTaxonomyTermsWithCacheHint("category", { includeCounts: false }),
 	getEmDashCollection("posts", {
+		status: "published",
 		orderBy: { date: "desc" },
 		limit: 9,
 		cursor,
 	}),
+	getEmDashEntry("contact_settings", "contact"),
 ]);
 
 const { entries: posts, cacheHint, nextCursor } = postsResult;
@@ -26,7 +29,16 @@ const { entries: posts, cacheHint, nextCursor } = postsResult;
 if (Astro.cache?.enabled) {
 	Astro.cache.set(termsResult.cacheHint);
 	Astro.cache.set(cacheHint);
+	if (!contactResult.error) Astro.cache.set(contactResult.cacheHint);
 }
+if (contactResult.error) console.error("Could not load LINE contact settings:", contactResult.error);
+
+const lineValue = contactResult.entry?.data?.line_url?.trim();
+let lineUrl: string | undefined;
+try {
+	const url = new URL(lineValue ?? "");
+	if (url.protocol === "https:") lineUrl = url.href;
+} catch { /* The LINE button remains unavailable until configured in the admin. */ }
 
 const termsByPost = await getTermsForEntries(
 	"posts",
@@ -44,15 +56,24 @@ function categoryOf(post: (typeof posts)[number]) {
 	title="教室からのお知らせ"
 	description="ピアノプライマリーのブログ。レッスンの様子、イベント、発表会などのお知らせをお届けします。"
 >
-	<PageHeader eyebrow="BLOG" title="教室からのお知らせ" />
-	<Breadcrumbs items={[{ label: "ブログ" }]} />
+	<header class="blog-title">
+		<picture class="blog-title__staff" aria-hidden="true">
+			<source media="(max-width: 767px)" srcset="/images/design/schedule-staff-sp.svg" />
+			<source media="(max-width: 1199px)" srcset="/images/design/schedule-staff-tab.svg" />
+			<img src="/images/design/schedule-staff-pc.svg" alt="" width="1440" height="120" />
+		</picture>
+		<nav aria-label="パンくずリスト"><a href="/">HOME</a> ＞ <span aria-current="page">ブログ</span></nav>
+		<p class="blog-title__en">Blog</p>
+		<h1>教室からのお知らせ</h1>
+		<p class="blog-title__intro">発表会やリトミック、イベントなど教室のようすをお届けします。</p>
+	</header>
 
-	<div class="wrap blog-index">
-		<nav class="chips category-chips" aria-label="カテゴリー">
-			<a class="chip is-active" href="/blog" aria-current="page">すべて</a>
+	<div class="blog-content">
+		<nav class="blog-categories" aria-label="カテゴリー">
+			<a class="blog-categories__item is-active" href="/blog" aria-current="page">すべて</a>
 			{
 				termsResult.data.map((term) => (
-					<a class="chip" href={`/category/${term.slug}`}>
+					<a class="blog-categories__item" href={`/category/${term.slug}`}>
 						{term.label}
 					</a>
 				))
@@ -62,9 +83,9 @@ function categoryOf(post: (typeof posts)[number]) {
 		{
 			posts.length > 0 ? (
 				<>
-					<div class="post-grid">
+					<div class="blog-list">
 						{posts.map((post) => (
-							<PostCard post={post} category={categoryOf(post)} />
+							<PostCard post={post} category={categoryOf(post)} compactOnMobile={true} />
 						))}
 					</div>
 				</>
@@ -77,4 +98,9 @@ function categoryOf(post: (typeof posts)[number]) {
 
 		<Pagination basePath="/blog" cursor={cursor} nextCursor={nextCursor} />
 	</div>
+	<div class="design-cta blog-actions">
+		<a class="btn btn-primary" href="/trial">体験レッスン・お問い合わせ</a>
+		{lineUrl ? <a class="btn btn-outline" href={lineUrl} target="_blank" rel="noopener noreferrer">LINEで気軽にご相談ください</a> : <button class="btn btn-outline" type="button" disabled>LINEで気軽にご相談ください</button>}
+	</div>
 </Base>
+

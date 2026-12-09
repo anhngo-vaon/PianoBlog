@@ -1,45 +1,150 @@
 ---
-import { getEmDashCollection } from "emdash";
+import { getEmDashCollection, getEmDashEntry } from "emdash";
 import Base from "../layouts/Base.astro";
-import PageHeader from "../components/PageHeader.astro";
-import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Media from "../components/Media.astro";
+import "../styles/theme.css";
 
-const { entries: schedule, cacheHint } = await getEmDashCollection("schedule", {
-	orderBy: { order: "asc" },
-});
+const [
+  { entries: schedule, cacheHint },
+  { entry: contactSettings, error: contactError, cacheHint: contactHint },
+] = await Promise.all([
+  getEmDashCollection("schedule", { orderBy: { order: "asc" } }),
+  getEmDashEntry("contact_settings", "contact"),
+]);
+if (contactError) console.error("Could not load LINE contact settings:", contactError);
+if (Astro.cache?.enabled) {
+  Astro.cache.set(cacheHint);
+  if (!contactError) Astro.cache.set(contactHint);
+}
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const lineValue = (contactSettings?.data as { line_url?: string } | undefined)?.line_url?.trim();
+let lineUrl: string | undefined;
+try {
+  const url = new URL(lineValue ?? "");
+  if (url.protocol === "https:") lineUrl = url.href;
+} catch { /* The LINE button remains unavailable until the URL is configured. */ }
+
+const dayNames: Record<string, string> = { 月: "MON", 火: "TUE", 水: "WED", 木: "THU", 金: "FRI", 土: "SAT", 日: "SUN" };
+const dayImageFallbacks: Record<string, string> = {
+  月: "/images/design/schedule-monday.png",
+  水: "/images/design/primary-club.png",
+  木: "/images/design/schedule-thursday.png",
+  金: "/images/design/schedule-friday.png",
+  土: "/images/design/feature-01.png",
+};
+const groups = new Map<string, { label: string; short: string; english?: string; lessons: typeof schedule }>();
+for (const row of schedule) {
+  const label = row.data.day.trim();
+  const match = label.match(/^([月火水木金土日])(?:曜日|曜)?$/);
+  const key = match?.[1] ?? label;
+  if (!groups.has(key)) groups.set(key, { label, short: match?.[1] ?? label, english: match ? dayNames[match[1]] : undefined, lessons: [] });
+  groups.get(key)!.lessons.push(row);
+}
+
+function splitTime(time: string) {
+  const match = time.trim().match(/^(.*?)\s*([（(].*[）)])$/);
+  return match ? { main: match[1].trim(), detail: match[2] } : { main: time, detail: "" };
+}
 ---
 
-<Base
-	title="レッスンスケジュール"
-	description="ピアノプライマリーのレッスンスケジュール。曜日ごとのレッスン内容と時間をご案内します。"
->
-	<PageHeader eyebrow="SCHEDULE" title="レッスンスケジュール" />
-	<Breadcrumbs items={[{ label: "レッスンスケジュール" }]} />
+<Base title="レッスンスケジュール" description="ピアノプライマリーのレッスンスケジュール。曜日ごとのレッスン内容と時間をご案内します。">
+  <header class="schedule-title">
+    <picture class="schedule-title__staff" aria-hidden="true">
+      <source media="(max-width: 767px)" srcset="/images/design/schedule-staff-sp.svg" />
+      <source media="(max-width: 1199px)" srcset="/images/design/schedule-staff-tab.svg" />
+      <img src="/images/design/schedule-staff-pc.svg" alt="" width="1440" height="120" />
+    </picture>
+    <nav aria-label="パンくずリスト"><a href="/">HOME</a> ＞ <span aria-current="page">スケジュール</span></nav>
+    <p class="schedule-title__en">Schedule</p>
+    <h1>レッスンスケジュール</h1>
+    <p class="schedule-title__description">曜日ごとのレッスン内容と時間のご案内です。</p>
+  </header>
 
-	<div class="wrap page-body__inner page-body__inner--schedule">
-		<div class="table-wrap">
-			<table class="schedule-table">
-				<thead>
-					<tr>
-						<th scope="col">曜日</th>
-						<th scope="col">レッスン内容</th>
-						<th scope="col">時間</th>
-					</tr>
-				</thead>
-				<tbody>
-					{
-						schedule.map((row) => (
-							<tr>
-								<td>{row.data.day}</td>
-								<td>{row.data.lesson}</td>
-								<td>{row.data.time}</td>
-							</tr>
-						))
-					}
-				</tbody>
-			</table>
-		</div>
-	</div>
+  <section class="schedule-content" aria-label="曜日ごとのレッスンスケジュール">
+    <div class="schedule-week">
+      {[...groups.values()].map((day) => (
+        <article class="schedule-day">
+          <div class="schedule-day__photo">
+            <Media image={day.lessons.find((row) => row.data.image)?.data.image} fallbackSrc={dayImageFallbacks[day.short] ?? "/images/design/feature-01.png"} alt="" />
+            <h2 class="schedule-day__heading" aria-label={day.label}>
+              <span>{day.short}</span>{day.english && <span class="schedule-day__english">{day.english}</span>}
+            </h2>
+          </div>
+          <div class="schedule-day__lessons">
+            {day.lessons.map((row) => (
+              <div class="schedule-lesson">
+                <span class="schedule-lesson__tag">{row.data.lesson}</span>
+                <p class="schedule-lesson__time"><span>{splitTime(row.data.time ?? "").main}</span>{splitTime(row.data.time ?? "").detail && <small>{splitTime(row.data.time ?? "").detail}</small>}</p>
+              </div>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+    <div class="schedule-note">
+      <img src="/images/design/schedule-info.svg" alt="" width="20" height="20" />
+      <p>レッスンは、ご希望と空き状況をもとに、固定の曜日・時間で通っていただきます。</p>
+    </div>
+  </section>
+  <div class="design-cta schedule-cta">
+    <a class="btn btn-primary" href="/trial">体験レッスン・お問い合わせ</a>
+    {lineUrl ? <a class="btn btn-outline" href={lineUrl} target="_blank" rel="noopener noreferrer">LINEで気軽にご相談ください</a> : <button class="btn btn-outline" type="button" disabled>LINEで気軽にご相談ください</button>}
+  </div>
 </Base>
+
+<style>
+  .schedule-title { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; overflow: hidden; padding: 64px 24px; background: linear-gradient(#fbe7eb, #fffaf5); text-align: center; }
+  .schedule-title > :not(.schedule-title__staff) { position: relative; }
+  .schedule-title__staff { position: absolute; inset: 90px 0 auto; pointer-events: none; }
+  .schedule-title__staff img { display: block; width: 100%; height: 120px; object-fit: cover; }
+  .schedule-title nav { color: #5a4146; font-size: 12px; }
+  .schedule-title__en { margin: 0; color: #9a7238; font: italic 600 26px var(--font-display); letter-spacing: .06em; }
+  .schedule-title h1 { margin: 0; color: #2e1a1e; font: 800 40px/1.45 var(--font-serif); }
+  .schedule-title__description { margin: 0; color: #5a4146; font-size: 15px; line-height: 1.85; }
+  .schedule-content { width: min(1200px, calc(100% - 96px)); margin: 0 auto; padding: 8px 0 24px; }
+  .schedule-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+  .schedule-day { min-width: 0; overflow: hidden; border: 1px solid rgba(166,71,95,.12); border-radius: 20px; background: white; }
+  .schedule-day__photo { position: relative; height: 150px; }
+  .schedule-day__photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .schedule-day__heading { position: absolute; bottom: -30px; left: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 60px; height: 60px; margin: 0; border: 3px solid white; border-radius: 50%; background: #a6475f; color: white; font: 800 23px/1 var(--font-serif); }
+  .schedule-day__english { color: white; font: 600 9.6px var(--font-display); letter-spacing: .12em; }
+  .schedule-day__lessons { display: flex; flex-direction: column; padding: 42px 20px 24px; }
+  .schedule-lesson + .schedule-lesson { margin-top: 18px; padding-top: 18px; border-top: 1px solid #f3e3e1; }
+  .schedule-lesson__tag { display: inline-block; color: #2e1a1e; font: 700 16px/1.5 var(--font-serif); }
+  .schedule-lesson__time { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 2px 0 0; color: #c83e6e; font: 800 22px var(--font-serif); }
+  .schedule-lesson__time small { color: #5a4146; font: 400 11px var(--font-body); }
+  .schedule-note { display: flex; align-items: center; gap: 12px; margin-top: 40px; padding: 20px 28px; border-radius: 14px; background: rgba(252,239,241,.6); color: #5a4146; }
+  .schedule-note img { flex: 0 0 20px; }
+  .schedule-note p { margin: 0; font-size: 14px; line-height: 1.7; }
+  .schedule-cta { padding-top: 72px; }
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .schedule-week { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+    .schedule-day__photo { height: 130px; }
+    .schedule-day__heading { bottom: -25px; width: 50px; height: 50px; font-size: 19px; }
+    .schedule-day__english { font-size: 8px; }
+    .schedule-day__lessons { padding: 36px 14px 24px; }
+    .schedule-lesson__tag { font-size: 14px; }
+    .schedule-lesson__time { font-size: 18px; }
+  }
+  @media (max-width: 767px) {
+    .schedule-title { gap: 8px; padding: 32px 16px 36px; }
+    .schedule-title__staff { top: 60px; }
+    .schedule-title__en { font-size: 20px; }
+    .schedule-title h1 { font-size: 28px; }
+    .schedule-title__description { font-size: 13px; }
+    .schedule-content { width: calc(100% - 32px); }
+    .schedule-week { display: flex; flex-direction: column; gap: 12px; }
+    .schedule-day { display: flex; width: 100%; }
+    .schedule-day__photo { flex: 0 0 108px; align-self: stretch; height: auto; min-height: 84px; }
+    .schedule-day__photo :global(img) { position: absolute; inset: 0; }
+    .schedule-day__heading { top: 10px; bottom: auto; left: 10px; width: 44px; height: 44px; font-size: 17px; }
+    .schedule-day__english { font-size: 7.5px; }
+    .schedule-day__lessons { flex: 1; justify-content: center; min-width: 0; padding: 16px; }
+    .schedule-lesson + .schedule-lesson { margin-top: 12px; padding-top: 12px; }
+    .schedule-lesson__tag { font-size: 15px; }
+    .schedule-lesson__time { font-size: 20px; }
+    .schedule-note { margin-top: 24px; padding: 16px 18px; }
+    .schedule-note p { font-size: 13px; }
+    .schedule-cta { padding: 40px 16px 48px; }
+  }
+</style>

@@ -1,33 +1,112 @@
 ---
-import { getEmDashCollection } from "emdash";
+import { getEmDashCollection, getEmDashEntry } from "emdash";
 import Base from "../layouts/Base.astro";
-import PageHeader from "../components/PageHeader.astro";
-import Breadcrumbs from "../components/Breadcrumbs.astro";
+import "../styles/theme.css";
 
-const { entries: faqs, cacheHint } = await getEmDashCollection("faqs", {
-	orderBy: { order: "asc" },
-});
+const [
+  { entries: faqs, cacheHint },
+  { entry: contactSettings, error: contactError, cacheHint: contactHint },
+] = await Promise.all([
+  getEmDashCollection("faqs", { orderBy: { order: "asc" } }),
+  getEmDashEntry("contact_settings", "contact"),
+]);
+if (contactError) console.error("Could not load LINE contact settings:", contactError);
+if (Astro.cache?.enabled) {
+  Astro.cache.set(cacheHint);
+  if (!contactError) Astro.cache.set(contactHint);
+}
 
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const lineValue = (contactSettings?.data as { line_url?: string } | undefined)?.line_url?.trim();
+let lineUrl: string | undefined;
+try {
+  const url = new URL(lineValue ?? "");
+  if (url.protocol === "https:") lineUrl = url.href;
+} catch { /* The LINE button remains unavailable until configured in the admin. */ }
 ---
 
-<Base
-	title="よくあるご質問"
-	description="ピアノプライマリーによく寄せられるご質問。レッスンの対象年齢、体験レッスン、アクセスなどについてお答えします。"
->
-	<PageHeader eyebrow="FAQ" title="よくあるご質問" />
-	<Breadcrumbs items={[{ label: "よくあるご質問" }]} />
+<Base title="よくあるご質問" description="ピアノプライマリーによく寄せられるご質問。レッスンの対象年齢、体験レッスン、アクセスなどについてお答えします。">
+  <header class="faq-title">
+    <picture class="faq-title__staff" aria-hidden="true">
+      <source media="(max-width: 767px)" srcset="/images/design/schedule-staff-sp.svg" />
+      <source media="(max-width: 1199px)" srcset="/images/design/schedule-staff-tab.svg" />
+      <img src="/images/design/schedule-staff-pc.svg" alt="" width="1440" height="120" />
+    </picture>
+    <nav aria-label="パンくずリスト"><a href="/">HOME</a> ＞ <span aria-current="page">よくあるご質問</span></nav>
+    <p class="faq-title__en">FAQ</p>
+    <h1>よくあるご質問</h1>
+    <p class="faq-title__description">レッスンについて、よくいただくご質問をまとめました。</p>
+  </header>
 
-	<div class="wrap faq-page">
-		{
-			faqs.map((faq) => (
-				<details class="faq-item">
-					<summary><span>{faq.data.question}</span></summary>
-					<div class="faq-item__answer">
-						<p>{faq.data.answer}</p>
-					</div>
-				</details>
-			))
-		}
-	</div>
+  <section class="faq-content" aria-label="よくあるご質問">
+    <div class="faq-list">
+      {faqs.map((faq, index) => (
+        <details class="faq-entry" open={index === 0}>
+          <summary class="faq-entry__question">
+            <span class="faq-entry__letter faq-entry__letter--question" aria-hidden="true">Q</span>
+            <span class="faq-entry__question-text">{faq.data.question}</span>
+            <span class="faq-entry__toggle" aria-hidden="true">
+              <img class="faq-entry__plus" src="/images/design/faq-plus.svg" width="20" height="20" alt="" />
+              <img class="faq-entry__minus" src="/images/design/faq-minus.svg" width="20" height="20" alt="" />
+            </span>
+          </summary>
+          <div class="faq-entry__answer">
+            <div class="faq-entry__answer-inner">
+              <span class="faq-entry__letter faq-entry__letter--answer" aria-hidden="true">A</span>
+              <p>{faq.data.answer}</p>
+            </div>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+  <div class="design-cta faq-cta">
+    <a class="btn btn-primary" href="/trial">体験レッスン・お問い合わせ</a>
+    {lineUrl ? <a class="btn btn-outline" href={lineUrl} target="_blank" rel="noopener noreferrer">LINEで気軽にご相談ください</a> : <button class="btn btn-outline" type="button" disabled>LINEで気軽にご相談ください</button>}
+  </div>
 </Base>
+
+<style>
+  .faq-title { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; overflow: hidden; padding: 64px 24px; background: linear-gradient(#fbe7eb, #fffaf5); text-align: center; }
+  .faq-title > :not(.faq-title__staff) { position: relative; }
+  .faq-title__staff { position: absolute; inset: 90px 0 auto; pointer-events: none; }
+  .faq-title__staff img { display: block; width: 100%; height: 120px; object-fit: cover; }
+  .faq-title nav { color: #5a4146; font-size: 12px; }
+  .faq-title__en { margin: 0; color: #9a7238; font: italic 600 26px var(--font-display); letter-spacing: .06em; }
+  .faq-title h1 { margin: 0; color: #2e1a1e; font: 800 40px/1.45 var(--font-serif); }
+  .faq-title__description { margin: 0; color: #5a4146; font-size: 15px; line-height: 1.85; }
+  .faq-content { width: min(960px, calc(100% - 96px)); margin: 0 auto; padding: 8px 0 24px; }
+  .faq-list { display: flex; flex-direction: column; gap: 12px; }
+  .faq-entry { overflow: hidden; border: 1px solid rgba(166,71,95,.12); border-radius: 16px; background: #fff; }
+  .faq-entry__question { display: flex; align-items: center; gap: 18px; padding: 22px 28px; cursor: pointer; list-style: none; }
+  .faq-entry__question::-webkit-details-marker { display: none; }
+  .faq-entry__question:focus-visible { outline: 2px solid #a6475f; outline-offset: -4px; }
+  .faq-entry__letter { flex: none; font: italic 600 30px/1 var(--font-display); }
+  .faq-entry__letter--question { color: #a6475f; }
+  .faq-entry__letter--answer { color: #9a7238; }
+  .faq-entry__question-text { flex: 1; min-width: 0; color: #2e1a1e; font: 700 18px/1.5 var(--font-serif); }
+  .faq-entry__toggle { display: flex; flex: 0 0 32px; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #fceff1; }
+  .faq-entry__toggle img { display: block; }
+  .faq-entry__toggle .faq-entry__minus { display: none; }
+  .faq-entry[open] .faq-entry__toggle { background: #a6475f; }
+  .faq-entry[open] .faq-entry__plus { display: none; }
+  .faq-entry[open] .faq-entry__minus { display: block; }
+  .faq-entry__answer { padding: 0 28px 24px; }
+  .faq-entry__answer-inner { display: flex; align-items: flex-start; gap: 18px; padding-top: 20px; border-top: 1px solid rgba(166,71,95,.12); }
+  .faq-entry__answer p { flex: 1; min-width: 0; margin: 0; color: #5a4146; font-size: 14px; line-height: 1.85; white-space: pre-line; }
+  .faq-cta { padding-top: 72px; }
+  @media (max-width: 767px) {
+    .faq-title { gap: 8px; padding: 32px 16px 36px; }
+    .faq-title__staff { top: 60px; }
+    .faq-title__en { font-size: 20px; }
+    .faq-title h1 { font-size: 28px; }
+    .faq-title__description { font-size: 13px; }
+    .faq-content { width: calc(100% - 32px); }
+    .faq-entry__question { gap: 12px; padding: 16px; }
+    .faq-entry__question-text { font-size: 15px; }
+    .faq-entry__letter { font-size: 24px; }
+    .faq-entry__answer { padding: 0 16px 18px; }
+    .faq-entry__answer-inner { gap: 12px; padding-top: 14px; }
+    .faq-entry__answer p { font-size: 13.5px; }
+    .faq-cta { padding: 40px 16px 48px; }
+  }
+</style>
