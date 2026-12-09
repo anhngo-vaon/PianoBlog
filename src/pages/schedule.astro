@@ -1,6 +1,7 @@
 ---
 import { getEmDashCollection, getEmDashEntry } from "emdash";
 import Base from "../layouts/Base.astro";
+import Media from "../components/Media.astro";
 import "../styles/theme.css";
 
 const [
@@ -24,6 +25,13 @@ try {
 } catch { /* The LINE button remains unavailable until the URL is configured. */ }
 
 const dayNames: Record<string, string> = { 月: "MON", 火: "TUE", 水: "WED", 木: "THU", 金: "FRI", 土: "SAT", 日: "SUN" };
+const dayImageFallbacks: Record<string, string> = {
+  月: "/images/design/schedule-monday.png",
+  水: "/images/design/primary-club.png",
+  木: "/images/design/schedule-thursday.png",
+  金: "/images/design/schedule-friday.png",
+  土: "/images/design/feature-01.png",
+};
 const groups = new Map<string, { label: string; short: string; english?: string; lessons: typeof schedule }>();
 for (const row of schedule) {
   const label = row.data.day.trim();
@@ -56,14 +64,17 @@ function splitTime(time: string) {
     <div class="schedule-week">
       {[...groups.values()].map((day) => (
         <article class="schedule-day">
-          <h2 class="schedule-day__heading" aria-label={day.label}>
-            <span>{day.short}</span>{day.english && <span class="schedule-day__english">{day.english}</span>}
-          </h2>
+          <div class="schedule-day__photo">
+            <Media image={day.lessons.find((row) => row.data.image)?.data.image} fallbackSrc={dayImageFallbacks[day.short] ?? "/images/design/feature-01.png"} alt="" />
+            <h2 class="schedule-day__heading" aria-label={day.label}>
+              <span>{day.short}</span>{day.english && <span class="schedule-day__english">{day.english}</span>}
+            </h2>
+          </div>
           <div class="schedule-day__lessons">
             {day.lessons.map((row) => (
               <div class="schedule-lesson">
                 <span class="schedule-lesson__tag">{row.data.lesson}</span>
-                <p class="schedule-lesson__time"><span>{splitTime(row.data.time).main}</span>{splitTime(row.data.time).detail && <small>{splitTime(row.data.time).detail}</small>}</p>
+                <p class="schedule-lesson__time"><span>{splitTime(row.data.time ?? "").main}</span>{splitTime(row.data.time ?? "").detail && <small>{splitTime(row.data.time ?? "").detail}</small>}</p>
               </div>
             ))}
           </div>
@@ -92,13 +103,15 @@ function splitTime(time: string) {
   .schedule-title__description { margin: 0; color: #5a4146; font-size: 15px; line-height: 1.85; }
   .schedule-content { width: min(1200px, calc(100% - 96px)); margin: 0 auto; padding: 8px 0 24px; }
   .schedule-week { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
-  .schedule-day { min-width: 0; overflow: hidden; border: 1px solid rgba(166,71,95,.12); border-radius: 18px; background: white; }
-  .schedule-day__heading { display: flex; justify-content: center; align-items: baseline; gap: 10px; margin: 0; padding: 18px 10px; background: #fceff1; color: #a6475f; font: 800 28px/1 var(--font-serif); }
-  .schedule-day__english { color: #9a7238; font: 600 12px var(--font-display); letter-spacing: .12em; }
-  .schedule-day__lessons { display: flex; flex-direction: column; padding: 18px; }
+  .schedule-day { min-width: 0; overflow: hidden; border: 1px solid rgba(166,71,95,.12); border-radius: 20px; background: white; }
+  .schedule-day__photo { position: relative; height: 150px; }
+  .schedule-day__photo :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .schedule-day__heading { position: absolute; bottom: -30px; left: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 60px; height: 60px; margin: 0; border: 3px solid white; border-radius: 50%; background: #a6475f; color: white; font: 800 23px/1 var(--font-serif); }
+  .schedule-day__english { color: white; font: 600 9.6px var(--font-display); letter-spacing: .12em; }
+  .schedule-day__lessons { display: flex; flex-direction: column; padding: 42px 20px 24px; }
   .schedule-lesson + .schedule-lesson { margin-top: 18px; padding-top: 18px; border-top: 1px solid #f3e3e1; }
-  .schedule-lesson__tag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #fceff1; color: #a6475f; font-size: 11.5px; font-weight: 700; line-height: 1.4; }
-  .schedule-lesson__time { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 5px 0 0; color: #2e1a1e; font: 700 19px var(--font-serif); }
+  .schedule-lesson__tag { display: inline-block; color: #2e1a1e; font: 700 16px/1.5 var(--font-serif); }
+  .schedule-lesson__time { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 2px 0 0; color: #c83e6e; font: 800 22px var(--font-serif); }
   .schedule-lesson__time small { color: #5a4146; font: 400 11px var(--font-body); }
   .schedule-note { display: flex; align-items: center; gap: 12px; margin-top: 40px; padding: 20px 28px; border-radius: 14px; background: rgba(252,239,241,.6); color: #5a4146; }
   .schedule-note img { flex: 0 0 20px; }
@@ -106,7 +119,12 @@ function splitTime(time: string) {
   .schedule-cta { padding-top: 72px; }
   @media (min-width: 768px) and (max-width: 1199px) {
     .schedule-week { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-    .schedule-day__lessons { padding: 14px; }
+    .schedule-day__photo { height: 130px; }
+    .schedule-day__heading { bottom: -25px; width: 50px; height: 50px; font-size: 19px; }
+    .schedule-day__english { font-size: 8px; }
+    .schedule-day__lessons { padding: 36px 14px 24px; }
+    .schedule-lesson__tag { font-size: 14px; }
+    .schedule-lesson__time { font-size: 18px; }
   }
   @media (max-width: 767px) {
     .schedule-title { gap: 8px; padding: 32px 16px 36px; }
@@ -117,11 +135,14 @@ function splitTime(time: string) {
     .schedule-content { width: calc(100% - 32px); }
     .schedule-week { display: flex; flex-direction: column; gap: 12px; }
     .schedule-day { display: flex; width: 100%; }
-    .schedule-day__heading { flex: 0 0 64px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 14px 4px; font-size: 24px; }
-    .schedule-day__english { font-size: 11px; }
-    .schedule-day__lessons { flex: 1; min-width: 0; padding: 14px 16px; }
+    .schedule-day__photo { flex: 0 0 108px; align-self: stretch; height: auto; min-height: 84px; }
+    .schedule-day__photo :global(img) { position: absolute; inset: 0; }
+    .schedule-day__heading { top: 10px; bottom: auto; left: 10px; width: 44px; height: 44px; font-size: 17px; }
+    .schedule-day__english { font-size: 7.5px; }
+    .schedule-day__lessons { flex: 1; justify-content: center; min-width: 0; padding: 16px; }
     .schedule-lesson + .schedule-lesson { margin-top: 12px; padding-top: 12px; }
-    .schedule-lesson__time { font-size: 17px; }
+    .schedule-lesson__tag { font-size: 15px; }
+    .schedule-lesson__time { font-size: 20px; }
     .schedule-note { margin-top: 24px; padding: 16px 18px; }
     .schedule-note p { font-size: 13px; }
     .schedule-cta { padding: 40px 16px 48px; }

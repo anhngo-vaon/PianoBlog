@@ -305,6 +305,11 @@
 					"type": "string"
 				},
 				{
+					"slug": "image",
+					"label": "曜日の代表写真",
+					"type": "image"
+				},
+				{
 					"slug": "order",
 					"label": "表示順",
 					"type": "integer",
