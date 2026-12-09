@@ -1,10 +1,38 @@
 ﻿/* Figma OP1 v2: home, course listing and beginner introduction. */
 .hero__title-main span { color: #c83e6e; font-size: 1.25em; }
+.hero .hero__heading-group { gap: 0; }
+.hero .hero__title-sub, .hero .hero__sp-sub { align-self: flex-start; padding: 0 8px 2px 4px; background: linear-gradient(to bottom, transparent 58%, rgba(246, 199, 210, .9) 58.1%); line-height: 1.1; }
+.hero .hero__sp-line-link[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
+@media (min-width: 1200px) {
+  .hero .hero__copy { max-width: none; }
+  .hero .hero__title-main { font-size: 70px; line-height: 1.12; letter-spacing: 2.8px; }
+  .hero .hero__title-main span { font-size: 88px; }
+  .hero .hero__title-sub { font-size: 39px; font-weight: 800; }
+}
+@media (min-width: 1441px) {
+  .hero .hero__desktop-media { width: calc(900px + (100vw - 1440px) / 2); }
+}
+@media (min-width: 980px) and (max-width: 1199px) {
+  .hero .hero__copy { max-width: none; }
+  .hero .hero__title-main { font-size: 54px; line-height: 1.12; letter-spacing: 2.16px; }
+  .hero .hero__title-main span { font-size: 68px; }
+  .hero .hero__actions { flex-wrap: nowrap; }
+}
+@media (min-width: 768px) and (max-width: 979px) {
+  .hero .hero__copy { max-width: min(470px, 63vw); }
+  .hero .hero__title-main { font-size: clamp(34px, 5.2vw, 46px); line-height: 1.12; }
+  .hero .hero__title-sub { font-size: clamp(24px, 3.5vw, 30px); }
+  .hero .hero__lead { font-size: 16px; }
+  .hero .hero__desktop-fade { background-image: linear-gradient(180deg, transparent 82%, rgba(251, 239, 239, .6)), linear-gradient(90deg, transparent 20%, rgba(251, 239, 239, .65) 55%, #fbefef 95%); }
+}
 .band.news-band { background: #fffaf5; }
 .news-band .post-grid, .features-grid { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .news-band .post-grid::-webkit-scrollbar, .features-grid::-webkit-scrollbar { display: none; }
 .news-band .post-grid { margin-bottom: 0; }
 .news-band .post-card, .features-grid .feature-card { flex: 0 0 min(470px, 85%); scroll-snap-align: start; }
+@media (min-width: 768px) and (max-width: 1199px) {
+  .news-band .post-card, .features-grid .feature-card { flex-basis: clamp(300px, 42vw, 400px); }
+}
 .carousel-controls { display: flex; align-items: center; gap: 16px; width: 100%; margin: 48px 0; }
 .carousel-controls__line { position: relative; flex: 1; height: 3px; background: #edc6cf; }
 .carousel-controls__line::after { content: ''; position: absolute; inset-block: 0; left: var(--thumb-offset, 0%); width: var(--thumb-width, 100%); background: #a6475f; }
@@ -29,6 +57,12 @@
 .lessons-band .price-card__pricing { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
 .lessons-band .price-card__price { margin: 0; font-size: 28px; line-height: 1.3; }
 .lessons-band .price-card__note { margin: 0; font-size: 12.5px; line-height: 1.5; }
+@media (min-width: 768px) and (max-width: 1199px) {
+  .lessons-band .price-grid { gap: 20px; }
+  .lessons-band .price-card { gap: 18px; padding-right: 20px; }
+  .lessons-band .price-card__photo { width: 104px; }
+  .lessons-band .price-card__title { font-size: 18px; }
+}
 .frame { width: min(1200px, calc(100% - 48px)); margin-inline: auto; }
 .design-page-title { padding: 64px 24px; text-align: center; background: url('/images/design/staff-pattern-top-pc.svg') center 72% / 100% auto no-repeat, linear-gradient(#fbe7eb, #fffaf5); }
 .design-page-title nav { color: #795d61; font-size: 12px; }
@@ -74,7 +108,18 @@
 @media (max-width: 1100px) { .course-card { grid-template-columns: 36% minmax(0,1fr); gap: 32px; } .course-card--reverse { grid-template-columns: minmax(0,1fr) 36%; } .beginner-message { grid-template-columns: 38% 1fr; } }
 @media (max-width: 767px) {
   .hero__title-main span { font-size: inherit; }
+  .hero .hero__arch { height: 75px; }
+  .hero .hero__arch-char { font-size: 27px; }
+  .hero .hero__arch-char:nth-child(n+9) { color: #c83e6e; font-size: 31px; }
+  .hero .hero__sp-sub { align-self: center; }
   .news-band .post-card, .features-grid .feature-card { flex-basis: 280px; }
+  .news-band .post-grid, .band .features-grid { gap: 12px; }
+  .band.news-band .post-grid { margin-bottom: 0; }
+  .news-band .post-card__media { height: 170px; }
+  .news-band .post-card__body { gap: 4px; padding: 14px 16px 18px; }
+  .news-band .post-card__title { font-size: 15px; line-height: 1.55; }
+  .news-band .post-date { font-size: 15px; }
+  .lessons-band .section-divider { display: none; }
   .carousel-controls { margin: 24px 0; }
   .carousel-controls button { flex-basis: 40px; width: 40px; height: 40px; }
   .lessons-band .price-grid { grid-template-columns: 1fr; gap: 12px; }

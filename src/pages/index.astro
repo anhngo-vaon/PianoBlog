@@ -1,5 +1,5 @@
 ---
-import { getEmDashCollection, getTermsForEntries } from "emdash";
+import { getEmDashCollection, getEmDashEntry, getTermsForEntries } from "emdash";
 import Base from "../layouts/Base.astro";
 import "../styles/theme.css";
 import Media from "../components/Media.astro";
@@ -10,6 +10,7 @@ const [
 	{ entries: lessons, cacheHint: lessonsHint },
 	{ entries: posts, cacheHint: postsHint },
 	{ entries: points, error: pointsError, cacheHint: pointsHint },
+	{ entry: contactSettings, error: contactError, cacheHint: contactHint },
 ] = await Promise.all([
 	getEmDashCollection("lessons", {
 		orderBy: { order: "asc" },
@@ -21,14 +22,24 @@ const [
 		status: "published",
 		orderBy: { order: "asc" },
 	}),
+	getEmDashEntry("contact_settings", "contact"),
 ]);
 
 if (pointsError) console.error("Could not load school features:", pointsError);
+if (contactError) console.error("Could not load LINE contact settings:", contactError);
 if (Astro.cache?.enabled) {
 	Astro.cache.set(lessonsHint);
 	Astro.cache.set(postsHint);
 	if (!pointsError) Astro.cache.set(pointsHint);
+	if (!contactError) Astro.cache.set(contactHint);
 }
+
+const lineValue = (contactSettings?.data as { line_url?: string } | undefined)?.line_url?.trim();
+let lineUrl: string | undefined;
+try {
+	const url = new URL(lineValue || "");
+	if (url.protocol === "https:") lineUrl = url.href;
+} catch { /* Keep the LINE link unavailable until configured in the admin. */ }
 
 const termsByPost = await getTermsForEntries(
 	"posts",
@@ -254,7 +265,7 @@ const archChars = [
 						/>
 					</span>
 				</a>
-				<a class="hero__sp-line-link" href="/contact">
+				<a class="hero__sp-line-link" href={lineUrl} target={lineUrl ? "_blank" : undefined} rel={lineUrl ? "noopener noreferrer" : undefined} aria-disabled={!lineUrl ? "true" : undefined}>
 					<span class="hero__sp-line-slash" aria-hidden="true">\</span>
 					<img
 						class="hero__sp-line-icon"

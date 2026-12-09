@@ -58,6 +58,8 @@ const navItems = (menuResult.data?.items ?? []).map((item) => ({
 if (!navItems.some((item) => item.url.replace(/\/$/, "") === "/beginners")) {
 	navItems.splice(navItems[0]?.url === "/" ? 1 : 0, 0, { label: "はじめての方へ", url: "/beginners", target: undefined });
 }
+const headerPaths = new Set(["/beginners", "/lessons", "/blog", "/access"]);
+const headerNavItems = navItems.filter((item) => headerPaths.has(item.url.replace(/\/$/, "")));
 
 const footerItems = (footerMenuResult.data?.items ?? []).map((item) => ({
 	label: item.label,
@@ -202,7 +204,7 @@ const year = new Date().getFullYear();
 				<nav id="primary-nav" class="site-nav" aria-label="メインメニュー">
 					<ul class="site-nav__list">
 						{
-							navItems.map((item) => (
+							headerNavItems.map((item) => (
 								<li>
 									<a
 										href={item.url}
