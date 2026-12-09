@@ -50,7 +50,7 @@ const fullTitle = title.includes(siteTitle)
 	: `${title}${titleSeparator}${siteTitle}`;
 
 const navItems = (menuResult.data?.items ?? []).map((item) => ({
-	label: item.label,
+	label: item.url === "/" && item.label.trim().toUpperCase() === "HOME" ? "ホーム" : item.label,
 	url: item.url,
 	target: item.target,
 }));
@@ -62,7 +62,7 @@ const headerPaths = new Set(["/beginners", "/lessons", "/blog", "/access"]);
 const headerNavItems = navItems.filter((item) => headerPaths.has(item.url.replace(/\/$/, "")));
 
 const footerItems = (footerMenuResult.data?.items ?? []).map((item) => ({
-	label: item.label,
+	label: item.url === "/" && item.label.trim().toUpperCase() === "HOME" ? "ホーム" : item.label,
 	url: item.url,
 	target: item.target,
 }));

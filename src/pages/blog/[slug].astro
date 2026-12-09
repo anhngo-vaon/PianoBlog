@@ -64,7 +64,7 @@ const art = (post.data.art || "rose") as "rose" | "blush" | "wine" | "sand" | "t
       <source media="(max-width: 1199px)" srcset="/images/design/schedule-staff-tab.svg" />
       <img src="/images/design/schedule-staff-pc.svg" alt="" width="1440" height="120" />
     </picture>
-    <nav aria-label="パンくずリスト"><a href="/">HOME</a> ＞ <a href="/blog">ブログ</a> {category && <> ＞ <a href={`/category/${category.slug}`}>{category.label}</a></>} ＞ <span aria-current="page">{post.data.title}</span></nav>
+    <nav aria-label="パンくずリスト"><a href="/">ホーム</a> ＞ <a href="/blog">ブログ</a> {category && <> ＞ <a href={`/category/${category.slug}`}>{category.label}</a></>} ＞ <span aria-current="page">{post.data.title}</span></nav>
     <p class="detail-title__en">Blog</p>
     <p class="detail-title__heading">教室からのお知らせ</p>
   </header>
