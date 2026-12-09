@@ -370,7 +370,7 @@
 			"items": [
 				{
 					"type": "custom",
-					"label": "HOME",
+					"label": "ホーム",
 					"url": "/"
 				},
 				{
@@ -416,7 +416,7 @@
 			"items": [
 				{
 					"type": "custom",
-					"label": "HOME",
+					"label": "ホーム",
 					"url": "/"
 				},
 				{
