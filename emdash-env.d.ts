@@ -5,6 +5,24 @@
 
 import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock } from "emdash";
 
+export interface AboutPage {
+  id: string;
+  slug: string | null;
+  status: string;
+  title?: string;
+  intro?: string;
+  teacher_heading?: string;
+  teacher_body?: string;
+  teacher_name?: string;
+  teacher_image?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface AccessPage {
   id: string;
   slug: string | null;
@@ -174,6 +192,7 @@ export interface SchoolFeature {
 
 declare module "emdash" {
   interface EmDashCollections {
+    about_page: AboutPage;
     access_page: AccessPage;
     beginners_page: BeginnersPage;
     contact_settings: ContactSetting;

@@ -1,54 +1,174 @@
 ---
+import { getEmDashCollection, getEmDashEntry } from "emdash";
 import Base from "../layouts/Base.astro";
-import Artwork from "../components/Artwork.astro";
-import PageHeader from "../components/PageHeader.astro";
-import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Media from "../components/Media.astro";
+import "../styles/theme.css";
 
-const rooms = [
-	{ caption: "レッスン室", art: "rose" as const },
-	{ caption: "グランドピアノ", art: "mauve" as const },
-	{ caption: "リトミックのスペース", art: "blush" as const },
-];
+const [aboutResult, featureResult, galleryResult, accessResult, lessonsResult, contactResult] = await Promise.all([
+  getEmDashEntry("about_page", "about"),
+  getEmDashCollection("school_features", { status: "published", orderBy: { order: "asc" } }),
+  getEmDashCollection("gallery", { status: "published", orderBy: { order: "asc" } }),
+  getEmDashEntry("access_page", "access"),
+  getEmDashCollection("lessons", { status: "published", orderBy: { order: "asc" } }),
+  getEmDashEntry("contact_settings", "contact"),
+]);
+if (Astro.cache?.enabled) {
+  for (const result of [aboutResult, featureResult, galleryResult, accessResult, lessonsResult, contactResult]) {
+    if (!result.error) Astro.cache.set(result.cacheHint);
+  }
+}
+for (const [name, result] of Object.entries({ aboutResult, featureResult, galleryResult, accessResult, lessonsResult, contactResult })) {
+  if (result.error) console.error(`Could not load ${name}:`, result.error);
+}
+
+const page = aboutResult.entry?.data;
+const access = accessResult.entry?.data;
+const features = featureResult.entries;
+const photos = galleryResult.entries.filter((item) => item.data.image && (item.data.image.id || item.data.image.src)).slice(0, 3);
+const teacherImage = page?.teacher_image;
+const parking = access?.parking || (access?.directions_summary?.includes("駐車場あり") ? "あり" : "");
+const lessonNames = lessonsResult.entries.map((lesson) => lesson.data.title).filter(Boolean).join(" ／ ");
+
+const lineValue = contactResult.entry?.data?.line_url?.trim();
+let lineUrl: string | undefined;
+try {
+  const url = new URL(lineValue ?? "");
+  if (url.protocol === "https:") lineUrl = url.href;
+} catch { /* The LINE button remains unavailable until configured in the admin. */ }
 ---
 
-<Base
-	title="教室と講師のご紹介"
-	description="ピアノプライマリーの教室と講師のご紹介。ヤマハ講師資格のある先生がグランドピアノでレッスンを行います。"
->
-	<PageHeader eyebrow="ABOUT" title="教室と講師のご紹介" />
-	<Breadcrumbs items={[{ label: "教室と講師のご紹介" }]} />
+<Base title={page?.title || "教室と講師のご紹介"} description={page?.intro || "ピアノプライマリーの教室と講師のご紹介。"}>
+  <header class="about-title">
+    <picture class="about-title__staff" aria-hidden="true">
+      <source media="(max-width: 767px)" srcset="/images/design/schedule-staff-sp.svg" />
+      <source media="(max-width: 1199px)" srcset="/images/design/schedule-staff-tab.svg" />
+      <img src="/images/design/schedule-staff-pc.svg" alt="" width="1440" height="120" />
+    </picture>
+    <nav aria-label="パンくずリスト"><a href="/">HOME</a> ＞ <span aria-current="page">教室紹介</span></nav>
+    <p class="about-title__en">About</p>
+    <h1>{page?.title || "教室と講師のご紹介"}</h1>
+    {page?.intro && <p class="about-title__intro">{page.intro}</p>}
+  </header>
 
-	<section class="wrap teacher" aria-labelledby="teacher-name">
-			<div class="teacher__media">
-				<Artwork variant="sand" />
-			</div>
-			<div>
-				<p class="teacher__label">講師</p>
-				<h2 class="teacher__name" id="teacher-name">お名前（要ヒアリング）</h2>
-				<p class="teacher__sub">Yamaha certified instructor</p>
-				<div class="teacher__bio">
-					<p>
-						現役・元ヤマハ講師４人による、明るく元気なピアノ教室です。ヤマハ講師資格のある先生によるレッスンを、グランドピアノで受けられます。ソルフェージュを中心に、聴く力・歌う力・弾く力をバランスよく育てます。
-					</p>
-					<p>
-						個人レッスンの他、リトミック教室、幼児グループレッスン（4人まで）、大人のレッスンがあります。ピアノが全く初めての方も歓迎です。
-					</p>
-				</div>
-			</div>
-	</section>
+  <div class="about-content">
+    <section class="about-teachers" aria-labelledby="about-teachers-title">
+      <div class="about-teachers__photo"><Media image={teacherImage} alt={teacherImage?.alt || "教室のようす"} /></div>
+      <div class="about-teachers__body">
+        <div class="about-heading about-heading--left"><p>Teachers</p><h2 id="about-teachers-title">講師について</h2></div>
+        {page?.teacher_heading && <p class="about-teachers__lead">{page.teacher_heading}</p>}
+        {page?.teacher_body && <p class="about-teachers__text">{page.teacher_body}</p>}
+        {page?.teacher_name && <p class="about-teachers__name"><strong>講師</strong><span>{page.teacher_name}</span></p>}
+      </div>
+    </section>
 
-	<section class="wrap room-gallery" aria-label="教室の写真">
-			<div class="room-gallery__grid">
-				{
-					rooms.map((room) => (
-						<figure class="room-gallery__item">
-							<div class="room-gallery__media">
-								<Artwork variant={room.art} />
-							</div>
-							<figcaption>{room.caption}</figcaption>
-						</figure>
-					))
-				}
-			</div>
-	</section>
+    {features.length > 0 && <section class="about-section" aria-labelledby="about-features-title">
+      <div class="about-heading"><p>Features</p><h2 id="about-features-title">教室の特徴</h2></div>
+      <div class="about-features">
+        {features.map((feature, index) => (
+          <article class="about-feature">
+            <div class="about-feature__photo"><Media image={feature.data.image} alt={feature.data.image?.alt || feature.data.title} /></div>
+            <div class="about-feature__body"><p class="about-feature__number">POINT {String(index + 1).padStart(2, "0")}</p><h3>{feature.data.title}</h3><p>{feature.data.description}</p></div>
+          </article>
+        ))}
+      </div>
+    </section>}
+
+    {photos.length > 0 && <section class="about-section" aria-labelledby="about-studio-title">
+      <div class="about-heading"><p>Our Studio</p><h2 id="about-studio-title">教室のようす</h2></div>
+      <div class="about-photos">
+        {photos.map((photo) => <figure><div class="about-photos__image"><Media image={photo.data.image} alt={photo.data.image?.alt || photo.data.caption || ""} /></div><figcaption>{photo.data.caption}</figcaption></figure>)}
+      </div>
+      <a class="btn btn-outline about-gallery-link" href="/gallery">ギャラリーを見る <span aria-hidden="true">›</span></a>
+    </section>}
+
+    {access && <section class="about-section" aria-labelledby="about-info-title">
+      <div class="about-heading"><p>Information</p><h2 id="about-info-title">教室情報</h2></div>
+      <dl class="about-info">
+        {access.studio_name && <div><dt>教室名</dt><dd>{access.studio_name}</dd></div>}
+        {access.address && <div><dt>所在地</dt><dd>{access.address}</dd></div>}
+        {access.directions_summary && <div><dt>アクセス</dt><dd>{access.directions_summary}</dd></div>}
+        {parking && <div><dt>駐車場</dt><dd>{parking}</dd></div>}
+        {lessonNames && <div><dt>レッスン</dt><dd>{lessonNames}</dd></div>}
+      </dl>
+    </section>}
+  </div>
+  <div class="design-cta about-actions">
+    <a class="btn btn-primary" href="/trial">体験レッスン・お問い合わせ</a>
+    {lineUrl ? <a class="btn btn-outline" href={lineUrl} target="_blank" rel="noopener noreferrer">LINEで気軽にご相談ください</a> : <button class="btn btn-outline" type="button" disabled>LINEで気軽にご相談ください</button>}
+  </div>
 </Base>
+
+<style>
+  .about-title { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; overflow: hidden; padding: 64px 24px; background: linear-gradient(#fbe7eb, #fffaf5); text-align: center; }
+  .about-title > :not(.about-title__staff) { position: relative; }
+  .about-title__staff { position: absolute; inset: 90px 0 auto; pointer-events: none; }
+  .about-title__staff img { display: block; width: 100%; height: 120px; object-fit: cover; }
+  .about-title nav { color: #5a4146; font-size: 12px; }
+  .about-title__en { margin: 0; color: #9a7238; font: italic 600 26px var(--font-display); letter-spacing: .06em; }
+  .about-title h1 { margin: 0; color: #2e1a1e; font: 800 40px/1.45 var(--font-serif); }
+  .about-title__intro { margin: 0; color: #5a4146; font-size: 15px; line-height: 1.85; }
+  .about-content { display: flex; flex-direction: column; gap: 88px; width: min(1200px, calc(100% - 96px)); margin: 0 auto; padding: 8px 0 24px; }
+  .about-teachers { display: grid; grid-template-columns: minmax(0, 560fr) minmax(0, 576fr); align-items: center; gap: 64px; }
+  .about-teachers__photo { height: 400px; overflow: hidden; border-radius: 20px; }
+  .about-teachers__photo :global(img), .about-teachers__photo :global(svg), .about-feature__photo :global(img), .about-feature__photo :global(svg), .about-photos__image :global(img), .about-photos__image :global(svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .about-teachers__body { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; min-width: 0; }
+  .about-heading { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+  .about-heading--left { align-items: flex-start; text-align: left; }
+  .about-heading p { margin: 0; color: #9a7238; font: italic 600 22px var(--font-display); }
+  .about-heading h2 { margin: 0; color: #2e1a1e; font: 800 30px/1.4 var(--font-serif); }
+  .about-teachers__lead { margin: 0; color: #a6475f; font: 700 24px/1.5 var(--font-serif); }
+  .about-teachers__text { margin: 0; color: #5a4146; font-size: 15px; line-height: 1.9; white-space: pre-line; }
+  .about-teachers__name { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 10px 16px; border-radius: 999px; background: #fceff1; color: #2e1a1e; font-size: 13px; }
+  .about-teachers__name strong { color: #a6475f; font-size: 12px; }
+  .about-section { display: flex; flex-direction: column; align-items: center; gap: 32px; }
+  .about-features, .about-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; width: 100%; }
+  .about-feature { overflow: hidden; border: 1px solid rgba(166,71,95,.12); border-radius: 18px; background: white; }
+  .about-feature__photo { height: 220px; }
+  .about-feature__body { padding: 20px 22px 24px; }
+  .about-feature__number { margin: 0 0 8px; color: #9a7238; font: 600 14px var(--font-display); letter-spacing: .1em; }
+  .about-feature h3 { margin: 0 0 10px; color: #2e1a1e; font: 700 19px/1.5 var(--font-serif); }
+  .about-feature__body > p:last-child { margin: 0; color: #5a4146; font-size: 14px; line-height: 1.8; white-space: pre-line; }
+  .about-photos figure { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; }
+  .about-photos__image { overflow: hidden; aspect-ratio: 384 / 240; border-radius: 16px; }
+  .about-photos figcaption { display: flex; align-items: center; gap: 8px; color: #2e1a1e; font: 700 16px/1.5 var(--font-serif); }
+  .about-photos figcaption::before { content: ""; flex: 0 0 18px; height: 1px; background: #a6475f; }
+  .about-gallery-link { gap: 14px; }
+  .about-info { width: min(960px, 100%); margin: 0; padding: 24px 40px; border: 1px solid rgba(166,71,95,.12); border-radius: 18px; background: #fff; }
+  .about-info div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 18px 0; }
+  .about-info div + div { border-top: 1px solid rgba(166,71,95,.12); }
+  .about-info dt { color: #a6475f; font-size: 13px; font-weight: 700; }
+  .about-info dd { margin: 0; color: #2e1a1e; font-size: 14px; line-height: 1.7; }
+  .about-actions { padding-top: 72px; }
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .about-teachers { gap: 40px; grid-template-columns: minmax(0, 420fr) minmax(0, 468fr); }
+    .about-teachers__photo { height: 330px; }
+    .about-features, .about-photos { gap: 16px; }
+  }
+  @media (max-width: 767px) {
+    .about-title { gap: 8px; padding: 32px 16px 36px; }
+    .about-title__staff { top: 60px; }
+    .about-title__en { font-size: 20px; }
+    .about-title h1 { font-size: 28px; }
+    .about-title__intro { font-size: 13px; }
+    .about-content { width: calc(100% - 32px); gap: 48px; }
+    .about-teachers { display: flex; flex-direction: column; gap: 20px; align-items: stretch; }
+    .about-teachers__photo { height: 230px; }
+    .about-teachers__body { gap: 14px; }
+    .about-heading p { font-size: 18px; }
+    .about-heading h2 { font-size: 22px; }
+    .about-teachers__lead { font-size: 18px; }
+    .about-teachers__text { font-size: 14px; }
+    .about-section { gap: 20px; }
+    .about-features, .about-photos { display: flex; flex-direction: column; gap: 12px; }
+    .about-feature__photo { height: 150px; }
+    .about-feature__body { padding: 16px 18px 20px; }
+    .about-photos__image { aspect-ratio: 343 / 190; }
+    .about-photos figure { gap: 8px; }
+    .about-photos figcaption { font-size: 13px; }
+    .about-info { padding: 12px 20px; }
+    .about-info div { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 14px 0; }
+    .about-info dt { font-size: 12px; }
+    .about-info dd { font-size: 13px; }
+    .about-actions { padding: 40px 16px 48px; }
+  }
+</style>
