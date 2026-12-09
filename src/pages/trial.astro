@@ -1,8 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import PageHeader from "../components/PageHeader.astro";
-import Breadcrumbs from "../components/Breadcrumbs.astro";
-import { getEmDashCollection } from "emdash";
+import { getEmDashCollection, getEmDashEntry } from "emdash";
 
 const { entries: courses, error, cacheHint } = await getEmDashCollection("lessons", {
 	status: "published",
@@ -10,24 +8,39 @@ const { entries: courses, error, cacheHint } = await getEmDashCollection("lesson
 });
 if (error) throw error;
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const contactResult = await getEmDashEntry("contact_settings", "contact");
+if (contactResult.error) console.error("Could not load LINE contact settings:", contactResult.error);
+if (!contactResult.error && Astro.cache?.enabled) Astro.cache.set(contactResult.cacheHint);
+const lineValue = contactResult.entry?.data?.line_url?.trim();
+let lineUrl: string | undefined;
+try {
+	const url = new URL(lineValue ?? "");
+	if (url.protocol === "https:") lineUrl = url.href;
+} catch { /* The LINE button remains unavailable until configured in the admin. */ }
 ---
 
 <Base
 	title="体験レッスンのお申し込み"
 	description="ピアノプライマリーの体験レッスンお申し込みフォーム。まずは一度、体験レッスンにいらしてください。"
 >
-	<PageHeader
-		eyebrow="TRIAL LESSON"
-		title="体験レッスンのお申し込み"
-		lead="是非一度、体験レッスンにいらしてください。"
-	/>
-	<Breadcrumbs items={[{ label: "体験レッスンのお申し込み" }]} />
+	<header class="trial-title">
+		<picture class="trial-title__staff" aria-hidden="true">
+			<source media="(max-width: 767px)" srcset="/images/design/schedule-staff-sp.svg" />
+			<source media="(max-width: 1199px)" srcset="/images/design/schedule-staff-tab.svg" />
+			<img src="/images/design/schedule-staff-pc.svg" alt="" width="1440" height="120" />
+		</picture>
+		<nav aria-label="パンくずリスト"><a href="/">HOME</a> ＞ <span aria-current="page">体験レッスン申込</span></nav>
+		<p class="trial-title__en">Trial Lesson</p>
+		<h1>体験レッスン申込</h1>
+		<p class="trial-title__intro">フォームまたはLINEからお気軽にお申し込みください。</p>
+	</header>
 
-	<div class="wrap trial">
+	<div class="trial-layout">
 		<form class="trial__form" data-inquiry-form data-kind="trial" novalidate>
+			<div class="trial-form-heading"><p>Application</p><h2>お申し込みフォーム</h2></div>
 			<div class="form-field">
-				<span class="form-field__label">ご希望のコース</span>
-				<div class="form-choices">
+				<span class="form-field__label">ご希望のコース {courses.length > 0 && <span class="form-field__badge form-field__badge--required">必須</span>}</span>
+				<div class="form-choices" role="radiogroup" aria-label="ご希望のコース">
 					{
 						courses.map((course, index) => (
 							<label class="form-choice">
@@ -36,6 +49,7 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 									name="course"
 									value={course.data.title}
 									checked={index === 0}
+									required
 								/>
 								<span>{course.data.title}</span>
 							</label>
@@ -56,6 +70,7 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 					name="name"
 					type="text"
 					autocomplete="name"
+					placeholder="例）山田 花子"
 					required
 				/>
 			</div>
@@ -71,6 +86,7 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 					name="email"
 					type="email"
 					autocomplete="email"
+					placeholder="例）example@mail.com"
 					required
 				/>
 			</div>
@@ -86,6 +102,7 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 					name="phone"
 					type="tel"
 					autocomplete="tel"
+					placeholder="例）090-1234-5678"
 				/>
 			</div>
 
@@ -112,6 +129,7 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 					class="form-field__textarea"
 					id="trial-message"
 					name="message"
+					placeholder="ご希望の曜日・時間帯などをご記入ください"
 					rows="6"></textarea>
 			</div>
 
@@ -133,40 +151,34 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 				aria-hidden="true"
 			/>
 
-			<button class="btn btn-primary btn--lg" type="submit">送信する</button>
+			<button class="btn btn-primary btn--lg trial-submit" type="submit">送信する <img src="/images/design/trial-submit-arrow.svg" alt="" width="18" height="18" /></button>
 			<p class="form-note">通常1〜2営業日以内に折り返しご連絡いたします。</p>
 			<p class="form-status" role="status" aria-live="polite"></p>
 		</form>
 
 		<aside class="trial__aside">
+			<div class="trial-photo"><img src="/images/design/feature-01.png" alt="" width="420" height="260" /></div>
 			<div class="flow">
+				<p class="flow__eyebrow">Flow</p>
 				<h2 class="flow__title">体験レッスンの流れ</h2>
 				<ol class="flow__list">
 					<li class="flow__step">
-						<span class="flow__num">1</span>
-						<p class="flow__text">
-							フォームまたはLINEからお申し込みいただきます。
-						</p>
+						<div><p class="flow__num">STEP 01 <img src="/images/design/trial-step-mail.svg" alt="" width="16" height="16" /></p><p class="flow__text">フォームまたはLINEでお申し込み</p></div>
 					</li>
 					<li class="flow__step">
-						<span class="flow__num">2</span>
-						<p class="flow__text">
-							先生から日程のご相談のお電話をいたします。
-						</p>
+						<div><p class="flow__num">STEP 02 <img src="/images/design/trial-step-phone.svg" alt="" width="16" height="16" /></p><p class="flow__text">講師からお電話で日程をご相談</p></div>
 					</li>
 					<li class="flow__step">
-						<span class="flow__num">3</span>
-						<p class="flow__text">
-							教室にお越しいただき、体験レッスン（30〜45分）をお受けいただきます。
-						</p>
+						<div><p class="flow__num">STEP 03 <img src="/images/design/trial-step-music.svg" alt="" width="16" height="16" /></p><p class="flow__text">教室で体験レッスン（30〜45分）</p></div>
 					</li>
 					<li class="flow__step">
-						<span class="flow__num">4</span>
-						<p class="flow__text">
-							ご入会をご希望の場合は、そのままお手続きさせていただきます。
-						</p>
+						<div><p class="flow__num">STEP 04 <img src="/images/design/trial-step-check.svg" alt="" width="16" height="16" /></p><p class="flow__text">ご希望の方はその場でご入会</p></div>
 					</li>
 				</ol>
+			</div>
+			<div class="trial-line">
+				<p>LINEからもお申し込みいただけます</p>
+				{lineUrl ? <a href={lineUrl} target="_blank" rel="noopener noreferrer">LINEで気軽にご相談ください</a> : <button type="button" disabled>LINEで気軽にご相談ください</button>}
 			</div>
 		</aside>
 	</div>
@@ -206,3 +218,78 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 		})();
 	</script>
 </Base>
+
+<style>
+	.trial-title { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; overflow: hidden; padding: 64px 24px; background: linear-gradient(#fbe7eb, #fffaf5); text-align: center; }
+	.trial-title > :not(.trial-title__staff) { position: relative; }
+	.trial-title__staff { position: absolute; inset: 90px 0 auto; pointer-events: none; }
+	.trial-title__staff img { display: block; width: 100%; height: 120px; object-fit: cover; }
+	.trial-title nav { color: #5a4146; font-size: 12px; }
+	.trial-title__en { margin: 0; color: #9a7238; font: italic 600 26px var(--font-display); letter-spacing: .06em; }
+	.trial-title h1 { margin: 0; color: #2e1a1e; font: 800 40px/1.45 var(--font-serif); }
+	.trial-title__intro { margin: 0; color: #5a4146; font-size: 15px; line-height: 1.85; }
+	.trial-layout { display: flex; align-items: flex-start; gap: 64px; width: min(1200px, calc(100% - 96px)); margin: 0 auto; padding: 8px 0 96px; }
+	.trial__aside { order: -1; flex: 0 0 420px; gap: 28px; }
+	.trial-photo { width: 100%; height: 260px; overflow: hidden; border-radius: 210px 210px 20px 20px; }
+	.trial-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+	.trial__form { flex: 1; min-width: 0; padding: 48px 56px; border: 1px solid rgba(166,71,95,.12); border-radius: 18px; background: #fff; box-shadow: none; }
+	.trial-form-heading { margin-bottom: 32px; text-align: center; }
+	.trial-form-heading p, .flow__eyebrow { margin: 0; color: #9a7238; font: italic 600 22px var(--font-display); }
+	.trial-form-heading h2, .flow__title { margin: 2px 0 0; color: #2e1a1e; font: 800 28px/1.4 var(--font-serif); }
+	.trial__form .form-field { margin-bottom: 24px; }
+	.trial__form .form-field label, .trial__form .form-field__label { color: #2e1a1e; font-size: 14px; }
+	.trial__form .form-field__badge { border: 0; border-radius: 4px; padding: 2px 6px; }
+	.trial__form .form-field__badge--required { background: #a6475f; color: white; }
+	.trial__form .form-field__badge--optional { background: #e5dfde; color: #5a4146; }
+	.trial__form .form-field__input, .trial__form .form-field__textarea { border-color: #f0cdd4; border-radius: 9px; background: #fffaf5; }
+	.trial__form .form-field__input:focus-visible, .trial__form .form-field__textarea:focus-visible { outline: 2px solid #a6475f; outline-offset: 1px; }
+	.trial__form .form-field__textarea { min-height: 150px; }
+	.trial__form .form-choice { margin: 0; }
+	.trial__form .form-choice span { gap: 10px; padding: 10px 14px; border-color: #edccd3; border-radius: 8px; background: #fffaf5; color: #2e1a1e; }
+	.trial__form .form-choice span::before { content: ""; box-sizing: border-box; flex: 0 0 16px; width: 16px; height: 16px; border: 1px solid #dba8b4; border-radius: 50%; background: white; }
+	.trial__form .form-choice input:checked + span { border-color: #a6475f; background: #fceff1; }
+	.trial__form .form-choice input:checked + span::before { border: 5px solid #a6475f; }
+	.trial__form .form-consent { display: flex; justify-content: center; align-items: center; margin: 28px 0 20px; }
+	.trial__form .form-consent input { margin: 0; }
+	.trial-submit { display: flex; gap: 14px; width: min(320px, 100%); margin: 0 auto; }
+	.trial__form > .form-note, .trial__form > .form-status { text-align: center; }
+	.flow { padding: 0; background: transparent; }
+	.flow__title { margin-bottom: 24px; }
+	.flow__list { position: relative; margin: 0; padding: 0 0 0 38px; }
+	.flow__list::before { content: ""; position: absolute; top: 12px; bottom: 25px; left: 10px; width: 2px; background: rgba(166,71,95,.3); }
+	.flow__step { position: relative; display: block; padding: 0 0 26px; border: 0; }
+	.flow__step::before { content: ""; position: absolute; top: 4px; left: -36px; box-sizing: border-box; width: 18px; height: 18px; border: 2px solid #a6475f; border-radius: 50%; background: white; }
+	.flow__step:last-child { padding-bottom: 0; }
+	.flow__step:last-child::before { background: #a6475f; }
+	.flow__step:last-child > div { padding: 14px 16px; border-radius: 14px; background: #fceff1; }
+	.flow__num { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: #9a7238; font: 600 13px var(--font-display); letter-spacing: .16em; }
+	.flow__text { color: #2e1a1e; font: 700 16px/1.5 var(--font-serif); }
+	.flow__step:last-child .flow__text { color: #a6475f; }
+	.trial-line { padding: 20px 24px; border: 1px solid #a8eac0; border-radius: 18px; background: #effbf3; }
+	.trial-line p { margin: 0 0 12px; color: #2e1a1e; font: 700 14px/1.5 var(--font-serif); }
+	.trial-line a, .trial-line button { display: flex; align-items: center; justify-content: center; width: 100%; padding: 13px 16px; border: 0; border-radius: 999px; background: #06c755; color: white; font-size: 13px; font-weight: 700; text-align: center; }
+	.trial-line button:disabled { opacity: .55; cursor: not-allowed; }
+	@media (min-width: 768px) and (max-width: 1199px) {
+		.trial-layout { gap: 40px; }
+		.trial__aside { flex-basis: 340px; }
+		.trial-photo { height: 220px; }
+		.trial__form { padding: 40px 36px; }
+	}
+	@media (max-width: 767px) {
+		.trial-title { gap: 8px; padding: 32px 16px 36px; }
+		.trial-title__staff { top: 60px; }
+		.trial-title__en { font-size: 20px; }
+		.trial-title h1 { font-size: 28px; }
+		.trial-title__intro { font-size: 13px; }
+		.trial-layout { display: flex; flex-direction: column; align-items: stretch; gap: 24px; width: calc(100% - 32px); padding: 8px 0 56px; }
+		.trial__aside { display: contents; }
+		.trial-photo { order: 0; height: 212px; }
+		.flow { order: 1; }
+		.trial__form { order: 2; width: 100%; padding: 28px 20px; }
+		.trial-line { order: 3; }
+		.trial-form-heading p, .flow__eyebrow { font-size: 18px; }
+		.trial-form-heading h2, .flow__title { font-size: 22px; }
+		.trial__form .form-choices { flex-direction: column; }
+		.trial__form .form-choice span { display: flex; width: 100%; }
+	}
+</style>
