@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="375" height="120" viewBox="0 0 375 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Staff pattern" clip-path="url(#clip0_0_16)">
+<path id="Vector" d="M0 30C93.75 -4.76837e-07 281.25 80 375 40" stroke-width="0.51031" stroke="#C86C82" stroke-opacity="0.12"/>
+<path id="Vector_2" d="M0 44C93.75 14 281.25 94 375 54" stroke-width="0.51031" stroke="#C86C82" stroke-opacity="0.12"/>
+<path id="Vector_3" d="M0 58C93.75 28 281.25 108 375 68" stroke-width="0.51031" stroke="#C86C82" stroke-opacity="0.12"/>
+<path id="Vector_4" d="M0 72C93.75 42 281.25 122 375 82" stroke-width="0.51031" stroke="#C86C82" stroke-opacity="0.12"/>
+<path id="Vector_5" d="M0 86C93.75 56 281.25 136 375 96" stroke-width="0.51031" stroke="#C86C82" stroke-opacity="0.12"/>
+</g>
+<defs>
+<clipPath id="clip0_0_16">
+<rect width="375" height="120" fill="white"/>
+</clipPath>
+</defs>
+</svg>
