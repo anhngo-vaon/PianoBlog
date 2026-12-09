@@ -26,7 +26,7 @@
   .hero .hero__desktop-fade { background-image: linear-gradient(180deg, transparent 82%, rgba(251, 239, 239, .6)), linear-gradient(90deg, transparent 20%, rgba(251, 239, 239, .65) 55%, #fbefef 95%); }
 }
 .band.news-band { background: #fffaf5; }
-.news-band .post-grid, .features-grid { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.news-band .post-grid, .features-band .features-grid { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .news-band .post-grid::-webkit-scrollbar, .features-grid::-webkit-scrollbar { display: none; }
 .news-band .post-grid { margin-bottom: 0; }
 .news-band .post-card, .features-grid .feature-card { flex: 0 0 min(470px, 85%); scroll-snap-align: start; }
