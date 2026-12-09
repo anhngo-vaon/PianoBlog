@@ -3239,7 +3239,7 @@ ol {
   .site-header--home { padding-bottom: 42px; }
   .site-header--home .site-header__sp-tagline { position: absolute; top: calc(100% + 8px); left: 50%; display: inline-flex; padding: 0; transform: translateX(-50%); }
   .nav-toggle, .site-header--home .nav-toggle:not([aria-expanded="true"]) { position: relative; inset: auto; flex: 0 0 42px; width: 42px; height: 42px; margin-left: auto; border-radius: 50%; background: #a6475f; backdrop-filter: none; }
-  .nav-toggle::before { content: 'MENU'; position: absolute; right: calc(100% + 10px); color: #a6475f; font: 600 13px var(--font-display); letter-spacing: .12em; white-space: nowrap; }
+  .nav-toggle::before { content: 'メニュー'; position: absolute; right: calc(100% + 10px); color: #a6475f; font: 600 12px var(--font-body); letter-spacing: .04em; white-space: nowrap; }
   .nav-toggle__icon { filter: brightness(0) invert(1); }
   .nav-toggle[aria-expanded="true"] { position: fixed; inset: 18px 18px auto auto; background: #a6475f; }
   .nav-toggle__close { color: white; }
