@@ -1,115 +1,165 @@
 ---
 import {
-	decodeSlug,
-	getEmDashCollection,
-	getEmDashEntry,
-	getSeoMeta,
-	getSiteSettingsWithCacheHint,
+  decodeSlug,
+  getEmDashCollection,
+  getEmDashEntry,
+  getSeoMeta,
+  getSiteSettingsWithCacheHint,
+  getTaxonomyTermsWithCacheHint,
+  getTermsForEntries,
 } from "emdash";
 import { PortableText } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
 import Media from "../../components/Media.astro";
-import PageHeader from "../../components/PageHeader.astro";
-import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import { formatDate, toDate } from "../../utils/format";
+import "../../styles/theme.css";
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite("/404");
-
 const { entry: post, cacheHint } = await getEmDashEntry("posts", slug);
 if (!post) return Astro.rewrite("/404");
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 
-const category = post.data.terms?.category?.[0] ?? null;
-
-const { entries: allPosts } = await getEmDashCollection("posts", {
-	orderBy: { date: "desc" },
-	limit: 200,
-});
+const [postsResult, categoriesResult, settingsResult, contactResult] = await Promise.all([
+  getEmDashCollection("posts", { status: "published", orderBy: { date: "desc" }, limit: 200 }),
+  getTaxonomyTermsWithCacheHint("category", { includeCounts: false }),
+  getSiteSettingsWithCacheHint(),
+  getEmDashEntry("contact_settings", "contact"),
+]);
+if (Astro.cache?.enabled) {
+  Astro.cache.set(cacheHint);
+  Astro.cache.set(postsResult.cacheHint);
+  Astro.cache.set(categoriesResult.cacheHint);
+  Astro.cache.set(settingsResult.cacheHint);
+  if (!contactResult.error) Astro.cache.set(contactResult.cacheHint);
+}
+if (contactResult.error) console.error("Could not load LINE contact settings:", contactResult.error);
+const termsByPost = await getTermsForEntries("posts", [post.data.id], "category");
+const category = termsByPost.get(post.data.id)?.[0] ?? post.data.terms?.category?.[0] ?? null;
+const allPosts = postsResult.entries;
 const index = allPosts.findIndex((item) => item.id === post.id);
 const previous = index >= 0 ? allPosts[index + 1] : undefined;
-
+const recentPosts = allPosts.filter((item) => item.id !== post.id).slice(0, 3);
 const publishedAt = toDate(post.data.date);
-
-const settingsResult = await getSiteSettingsWithCacheHint();
-if (Astro.cache?.enabled) Astro.cache.set(settingsResult.cacheHint);
 const settings = settingsResult.data;
-const siteUrl = settings?.url || Astro.url.origin;
 const seo = getSeoMeta(post, {
-	siteTitle: settings?.title ?? "ピアノプライマリー",
-	siteUrl,
-	titleSeparator: settings?.seo?.titleSeparator,
-	defaultOgImage: settings?.seo?.defaultOgImage?.url,
-	path: `/blog/${post.id}`,
+  siteTitle: settings?.title ?? "ピアノプライマリー",
+  siteUrl: settings?.url || Astro.url.origin,
+  titleSeparator: settings?.seo?.titleSeparator,
+  defaultOgImage: settings?.seo?.defaultOgImage?.url,
+  path: `/blog/${post.id}`,
 });
-
-const art = (post.data.art || "rose") as
-	| "rose"
-	| "blush"
-	| "wine"
-	| "sand"
-	| "taupe"
-	| "mauve";
+const lineValue = contactResult.entry?.data?.line_url?.trim();
+let lineUrl: string | undefined;
+try {
+  const url = new URL(lineValue ?? "");
+  if (url.protocol === "https:") lineUrl = url.href;
+} catch { /* The LINE button remains unavailable until configured in the admin. */ }
+const art = (post.data.art || "rose") as "rose" | "blush" | "wine" | "sand" | "taupe" | "mauve";
 ---
 
-<Base
-	title={seo.title || post.data.title}
-	description={seo.description || post.data.excerpt}
-	type="article"
-	image={seo.ogImage || post.data.featured_image?.src || null}
-	canonical={seo.canonical}
-	publishedTime={publishedAt?.toISOString()}
-	content={{ collection: "posts", id: post.data.id, slug }}
->
-	<PageHeader
-		eyebrow={category?.label ?? "BLOG"}
-		title={post.data.title}
-		meta={formatDate(post.data.date)}
-	/>
-	<Breadcrumbs
-		items={[
-			{ label: "ブログ", href: "/blog" },
-			...(category
-				? [{ label: category.label, href: `/category/${category.slug}` }]
-				: []),
-			{ label: post.data.title },
-		]}
-	/>
-
-	<article class="wrap single-post__inner">
-		<div class="single-post__media">
-			<Media image={post.data.featured_image} variant={art} />
-		</div>
-
-		<div class="entry-content">
-			<PortableText value={post.data.content} />
-		</div>
-
-		{
-			category && (
-				<div class="single-post__chips">
-					<a class="tag-chip" href={`/category/${category.slug}`}>
-						{category.label}
-					</a>
-				</div>
-			)
-		}
-
-		{
-			previous && (
-				<nav class="post-nav" aria-label="前後の記事">
-					<div class="post-nav__links">
-						<a href={`/blog/${previous.id}`}>
-							<span class="post-nav__label">前の記事</span>
-							<span class="post-nav__title">{previous.data.title}</span>
-						</a>
-					</div>
-				</nav>
-			)
-		}
-
-		<p class="single-post__back">
-			<a class="btn btn-outline" href="/blog">記事一覧へ</a>
-		</p>
-	</article>
+<Base title={seo.title || post.data.title} description={seo.description || post.data.excerpt} type="article" image={seo.ogImage || post.data.featured_image?.src || null} canonical={seo.canonical} publishedTime={publishedAt?.toISOString()} content={{ collection: "posts", id: post.data.id, slug }}>
+  <header class="detail-title">
+    <picture class="detail-title__staff" aria-hidden="true">
+      <source media="(max-width: 767px)" srcset="/images/design/schedule-staff-sp.svg" />
+      <source media="(max-width: 1199px)" srcset="/images/design/schedule-staff-tab.svg" />
+      <img src="/images/design/schedule-staff-pc.svg" alt="" width="1440" height="120" />
+    </picture>
+    <nav aria-label="パンくずリスト"><a href="/">HOME</a> ＞ <a href="/blog">ブログ</a> {category && <> ＞ <a href={`/category/${category.slug}`}>{category.label}</a></>} ＞ <span aria-current="page">{post.data.title}</span></nav>
+    <p class="detail-title__en">Blog</p>
+    <p class="detail-title__heading">教室からのお知らせ</p>
+  </header>
+  <div class="detail-layout">
+    <article class="detail-article">
+      <div class="detail-article__meta">
+        <time datetime={publishedAt?.toISOString()}>{formatDate(post.data.date)}</time>
+        {category && <a href={`/category/${category.slug}`} class="detail-article__category">{category.label}</a>}
+      </div>
+      <h1>{post.data.title}</h1>
+      <div class="detail-article__rule" aria-hidden="true"></div>
+      <div class="detail-article__photo"><Media image={post.data.featured_image} variant={art} alt={post.data.featured_image?.alt || post.data.title} /></div>
+      <div class="entry-content detail-article__content"><PortableText value={post.data.content} /></div>
+      <nav class="detail-post-nav" aria-label="記事のナビゲーション">
+        {previous && <a class="detail-post-nav__previous" href={`/blog/${previous.id}`}><img src="/images/design/blog-detail-previous.svg" alt="" width="20" height="20" /><span><strong>前の記事</strong><span>{previous.data.title}</span></span></a>}
+        <a class="btn btn-outline detail-post-nav__back" href="/blog">記事一覧へ <img src="/images/design/blog-detail-back.svg" alt="" width="18" height="18" /></a>
+      </nav>
+    </article>
+    <aside class="detail-sidebar" aria-label="ブログ情報">
+      <section class="detail-sidebar__card">
+        <p class="detail-sidebar__en">Category</p><h2>カテゴリー</h2>
+        <nav aria-label="カテゴリー">
+          {categoriesResult.data.map((item) => <a class="detail-sidebar__category" href={`/category/${item.slug}`}><span>{item.label}</span><img src="/images/design/blog-detail-category.svg" alt="" width="16" height="16" /></a>)}
+        </nav>
+      </section>
+      {recentPosts.length > 0 && <section class="detail-sidebar__card">
+        <p class="detail-sidebar__en">Latest</p><h2>最新の記事</h2>
+        <div class="detail-sidebar__recent">
+          {recentPosts.map((item) => <a class="detail-sidebar__post" href={`/blog/${item.id}`}><div class="detail-sidebar__photo"><Media image={item.data.featured_image} variant={(item.data.art as any) || "rose"} alt="" /></div><div><time datetime={toDate(item.data.date)?.toISOString()}>{formatDate(item.data.date)}</time><p>{item.data.title}</p></div></a>)}
+        </div>
+      </section>}
+    </aside>
+  </div>
+  <div class="design-cta detail-actions">
+    <a class="btn btn-primary" href="/trial">体験レッスン・お問い合わせ</a>
+    {lineUrl ? <a class="btn btn-outline" href={lineUrl} target="_blank" rel="noopener noreferrer">LINEで気軽にご相談ください</a> : <button class="btn btn-outline" type="button" disabled>LINEで気軽にご相談ください</button>}
+  </div>
 </Base>
+
+<style>
+  .detail-title { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; overflow: hidden; padding: 64px 24px; background: linear-gradient(#fbe7eb, #fffaf5); text-align: center; }
+  .detail-title > :not(.detail-title__staff) { position: relative; }
+  .detail-title__staff { position: absolute; inset: 90px 0 auto; pointer-events: none; }
+  .detail-title__staff img { display: block; width: 100%; height: 120px; object-fit: cover; }
+  .detail-title nav { max-width: 100%; color: #5a4146; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+  .detail-title__en { margin: 0; color: #9a7238; font: italic 600 26px var(--font-display); letter-spacing: .06em; }
+  .detail-title__heading { margin: 0; color: #2e1a1e; font: 800 30px/1.45 var(--font-serif); }
+  .detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 56px; width: min(1200px, calc(100% - 96px)); margin: 0 auto; padding: 8px 0 24px; }
+  .detail-article, .detail-sidebar__card { min-width: 0; border: 1px solid rgba(166,71,95,.12); border-radius: 18px; background: white; }
+  .detail-article { display: flex; flex-direction: column; gap: 24px; padding: 48px 56px 56px; }
+  .detail-article__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .detail-article__meta time { color: #9a7238; font: 600 16px var(--font-display); letter-spacing: .04em; }
+  .detail-article__category { padding: 3px 10px; border-radius: 999px; background: #fceff1; color: #a6475f; font-size: 11.5px; font-weight: 700; }
+  .detail-article h1 { margin: 0; color: #2e1a1e; font: 800 32px/1.5 var(--font-serif); overflow-wrap: anywhere; }
+  .detail-article__rule { width: 40px; height: 2px; background: #a6475f; }
+  .detail-article__photo { width: 100%; height: 440px; overflow: hidden; border-radius: 16px; }
+  .detail-article__photo :global(img), .detail-article__photo :global(svg), .detail-sidebar__photo :global(img), .detail-sidebar__photo :global(svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .detail-article__content { width: 100%; color: #2e1a1e; font-size: 16px; line-height: 2; overflow-wrap: anywhere; }
+  .detail-article__content :global(img) { max-width: 100%; height: auto; }
+  .detail-post-nav { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; padding-top: 24px; border-top: 1px solid rgba(166,71,95,.12); }
+  .detail-post-nav__previous { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 18px; border-radius: 14px; background: rgba(252,239,241,.7); }
+  .detail-post-nav__previous > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: #2e1a1e; font: 700 14px/1.5 var(--font-serif); }
+  .detail-post-nav__previous strong { color: #a6475f; font: 700 11.5px var(--font-body); }
+  .detail-post-nav__back { gap: 10px; }
+  .detail-sidebar { display: flex; flex-direction: column; gap: 24px; }
+  .detail-sidebar__card { padding: 22px 24px; }
+  .detail-sidebar__en { margin: 0 0 6px; color: #9a7238; font: italic 600 20px var(--font-display); }
+  .detail-sidebar h2 { margin: 0; color: #2e1a1e; font: 800 17px var(--font-serif); }
+  .detail-sidebar__category { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid rgba(166,71,95,.12); color: #2e1a1e; font-size: 14px; }
+  .detail-sidebar__recent { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+  .detail-sidebar__post { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .detail-sidebar__post > div:last-child { min-width: 0; }
+  .detail-sidebar__photo { flex: 0 0 76px; width: 76px; height: 60px; overflow: hidden; border-radius: 8px; }
+  .detail-sidebar__post time { color: #9a7238; font: 600 12px var(--font-display); }
+  .detail-sidebar__post p { margin: 3px 0 0; color: #2e1a1e; font: 700 13px/1.5 var(--font-serif); overflow-wrap: anywhere; }
+  .detail-actions { padding-top: 72px; }
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .detail-layout { grid-template-columns: minmax(0, 1fr) 280px; gap: 32px; }
+    .detail-article { padding: 36px 36px 40px; }
+    .detail-article h1 { font-size: 26px; }
+    .detail-article__photo { height: 330px; }
+  }
+  @media (max-width: 767px) {
+    .detail-title { gap: 8px; padding: 32px 16px 36px; }
+    .detail-title__staff { top: 60px; }
+    .detail-title__en { font-size: 20px; }
+    .detail-title__heading { font-size: 22px; }
+    .detail-layout { display: flex; flex-direction: column; gap: 32px; width: calc(100% - 32px); }
+    .detail-article, .detail-sidebar { width: 100%; }
+    .detail-article { gap: 18px; padding: 24px 20px 28px; }
+    .detail-article h1 { font-size: 22px; }
+    .detail-article__meta time { font-size: 14px; }
+    .detail-article__photo { height: 210px; border-radius: 12px; }
+    .detail-article__content { font-size: 14.5px; }
+    .detail-sidebar { gap: 16px; }
+    .detail-actions { padding: 40px 16px 48px; }
+  }
+</style>
