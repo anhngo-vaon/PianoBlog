@@ -1,21 +1,33 @@
 ---
 import Base from "../layouts/Base.astro";
-import PageHeader from "../components/PageHeader.astro";
-import Breadcrumbs from "../components/Breadcrumbs.astro";
+import { getEmDashEntry } from "emdash";
+
+const { entry: access, error, cacheHint } = await getEmDashEntry("access_page", "access");
+if (error) console.error("Could not load access information:", error);
+if (!error && Astro.cache?.enabled) Astro.cache.set(cacheHint);
+const accessData = access?.data as { studio_name?: string; address?: string; directions_summary?: string } | undefined;
+const studioName = accessData?.studio_name || "ピアノプライマリー";
+const address = accessData?.address || "川崎市中原区宮内2-15-15";
+const directions = accessData?.directions_summary || "武蔵小杉駅からバスで10分程度。駐車場あり。";
 ---
 
 <Base
 	title="お問い合わせ"
 	description="ピアノプライマリーへのお問い合わせ。レッスンについてのご質問、見学のご相談などお気軽にどうぞ。"
 >
-	<PageHeader
-		eyebrow="CONTACT"
-		title="お問い合わせ"
-		lead="レッスンについてのご質問、見学のご相談などお気軽にどうぞ。"
-	/>
-	<Breadcrumbs items={[{ label: "お問い合わせ" }]} />
+	<header class="contact-title">
+		<picture class="contact-title__staff" aria-hidden="true">
+			<source media="(max-width: 767px)" srcset="/images/design/schedule-staff-sp.svg" />
+			<source media="(max-width: 1199px)" srcset="/images/design/schedule-staff-tab.svg" />
+			<img src="/images/design/schedule-staff-pc.svg" alt="" width="1440" height="120" />
+		</picture>
+		<nav aria-label="パンくずリスト"><a href="/">HOME</a> ＞ <span aria-current="page">お問い合わせ</span></nav>
+		<p class="contact-title__en">Contact</p>
+		<h1>お問い合わせ</h1>
+		<p class="contact-title__intro">レッスンについてのご質問、見学のご相談などお気軽にどうぞ。</p>
+	</header>
 
-	<div class="wrap contact">
+	<div class="contact-layout">
 		<form class="contact__form" data-inquiry-form data-kind="contact" novalidate>
 			<div class="form-field">
 				<label for="contact-name">
@@ -28,6 +40,7 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 					name="name"
 					type="text"
 					autocomplete="name"
+					placeholder="例）山田 花子"
 					required
 				/>
 			</div>
@@ -43,6 +56,7 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 					name="email"
 					type="email"
 					autocomplete="email"
+					placeholder="例）example@mail.com"
 					required
 				/>
 			</div>
@@ -58,6 +72,7 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 					name="phone"
 					type="tel"
 					autocomplete="tel"
+					placeholder="例）090-1234-5678"
 				/>
 			</div>
 
@@ -71,6 +86,7 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 					id="contact-message"
 					name="message"
 					rows="8"
+					placeholder="ご質問・ご相談内容をご記入ください"
 					required></textarea>
 			</div>
 
@@ -92,24 +108,21 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 				aria-hidden="true"
 			/>
 
-			<button class="btn btn-primary btn--lg" type="submit">送信する</button>
+			<button class="btn btn-primary contact-submit" type="submit">送信する <img src="/images/design/contact-arrow.svg" alt="" width="18" height="18" /></button>
 			<p class="form-status" role="status" aria-live="polite"></p>
 		</form>
 
 		<aside class="contact__side">
-			<div class="line-card">
-				<h2 class="line-card__title">ピアノプライマリー</h2>
-				<address class="nap nap--full">
-					<span class="nap__address">川崎市中原区宮内2-15-15</span>
-					<span>武蔵小杉駅からバスで10分程度。駐車場あり。</span>
-				</address>
-				<p class="line-card__text" style="margin-top:16px">
-					体験レッスンのお申し込みは専用フォームからも受け付けています。
-				</p>
-				<a class="btn btn-primary line-card__btn" href="/trial">
-					体験レッスンに申し込む
-				</a>
-			</div>
+			<section class="contact-card contact-card--information">
+				<p class="contact-card__eyebrow">Information</p>
+				<h2>{studioName}</h2>
+				<address><span>{address}</span><span>{directions}</span></address>
+			</section>
+			<section class="contact-card contact-card--trial">
+				<p class="contact-card__eyebrow">Trial Lesson</p>
+				<p class="contact-card__copy">体験レッスンのお申し込みは専用フォームからも受け付けています。</p>
+				<a class="btn btn-primary contact-card__button" href="/trial">体験レッスンに申し込む <img src="/images/design/contact-arrow.svg" alt="" width="18" height="18" /></a>
+			</section>
 		</aside>
 	</div>
 
@@ -148,3 +161,57 @@ import Breadcrumbs from "../components/Breadcrumbs.astro";
 		})();
 	</script>
 </Base>
+
+<style>
+	.contact-title { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; overflow: hidden; padding: 64px 24px; background: linear-gradient(#fbe7eb, #fffaf5); text-align: center; }
+	.contact-title > :not(.contact-title__staff) { position: relative; }
+	.contact-title__staff { position: absolute; inset: 90px 0 auto; pointer-events: none; }
+	.contact-title__staff img { display: block; width: 100%; height: 120px; object-fit: cover; }
+	.contact-title nav { color: #5a4146; font-size: 12px; }
+	.contact-title__en { margin: 0; color: #9a7238; font: italic 600 26px var(--font-display); letter-spacing: .06em; }
+	.contact-title h1 { margin: 0; color: #2e1a1e; font: 800 40px/1.45 var(--font-serif); }
+	.contact-title__intro { margin: 0; color: #5a4146; font-size: 15px; line-height: 1.85; }
+	.contact-layout { display: flex; align-items: flex-start; gap: 40px; width: min(1200px, calc(100% - 96px)); margin: 0 auto; padding: 8px 0 96px; }
+	.contact__form { flex: 1; min-width: 0; padding: 44px 48px; border: 1px solid rgba(166,71,95,.12); border-radius: 18px; background: #fff; box-shadow: none; }
+	.contact__form .form-field { margin-bottom: 24px; }
+	.contact__form .form-field label { color: #2e1a1e; font-size: 15px; }
+	.contact__form .form-field__badge { border: 0; border-radius: 4px; padding: 2px 8px; }
+	.contact__form .form-field__badge--required { background: #a6475f; color: #fff; }
+	.contact__form .form-field__badge--optional { background: #e5dede; color: #5a4146; }
+	.contact__form .form-field__input, .contact__form .form-field__textarea { border-color: rgba(166,71,95,.22); border-radius: 10px; background: #fffaf5; font-size: 14.5px; }
+	.contact__form .form-field__input { height: 54px; padding: 0 16px; }
+	.contact__form .form-field__textarea { min-height: 150px; height: 150px; padding: 14px 16px; }
+	.contact__form .form-field__input::placeholder, .contact__form .form-field__textarea::placeholder { color: #a8999c; opacity: 1; }
+	.contact__form .form-field__input:focus-visible, .contact__form .form-field__textarea:focus-visible { outline: 2px solid #a6475f; outline-offset: 1px; }
+	.contact__form .form-consent { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 32px 0 16px; font-size: 14px; font-weight: 500; }
+	.contact__form .form-consent input { flex: 0 0 20px; width: 20px; height: 20px; margin: 0; accent-color: #a6475f; }
+	.contact-submit { display: flex; gap: 12px; width: min(300px, 100%); min-height: 60px; margin: 0 auto; box-shadow: none; }
+	.contact__form .form-status { margin-bottom: 0; text-align: center; }
+	.contact__form .form-status:empty { display: none; }
+	.contact__side { flex: 0 0 380px; gap: 20px; }
+	.contact-card { width: 100%; padding: 28px; border-radius: 18px; }
+	.contact-card--information { border: 1px solid rgba(166,71,95,.12); background: #fff; }
+	.contact-card--trial { background: #fceff1; }
+	.contact-card__eyebrow { margin: 0 0 10px; color: #9a7238; font: italic 600 18px var(--font-display); }
+	.contact-card h2 { margin: 0 0 10px; color: #2e1a1e; font: 800 20px var(--font-serif); }
+	.contact-card address { display: flex; flex-direction: column; gap: 10px; color: #5a4146; font-size: 14px; font-style: normal; line-height: 1.75; }
+	.contact-card__copy { margin: 0 0 14px; color: #2e1a1e; font: 700 16px/1.7 var(--font-serif); }
+	.contact-card__button { display: flex; gap: 12px; width: 100%; min-height: 54px; padding: 14px 20px; box-shadow: none; font-size: 14px; }
+	@media (min-width: 768px) and (max-width: 1199px) {
+		.contact-layout { gap: 24px; }
+		.contact__form { padding: 32px; }
+		.contact__side { flex-basis: 300px; }
+	}
+	@media (max-width: 767px) {
+		.contact-title { gap: 8px; padding: 32px 16px 36px; }
+		.contact-title__staff { top: 60px; }
+		.contact-title__en { font-size: 20px; }
+		.contact-title h1 { font-size: 28px; }
+		.contact-title__intro { font-size: 13px; }
+		.contact-layout { flex-direction: column; gap: 20px; width: calc(100% - 32px); padding: 8px 0 56px; }
+		.contact__form { width: 100%; padding: 24px 20px; }
+		.contact__side { flex: auto; width: 100%; gap: 16px; }
+		.contact-card { padding: 20px; }
+		.contact-submit { width: 100%; }
+	}
+</style>
