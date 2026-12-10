@@ -1,0 +1,2 @@
+patchedDependencies:
+  '@emdash-cms/admin@1.7.1': patches/@emdash-cms__admin@1.7.1.patch

@@ -67,6 +67,14 @@ const inquiriesPlugin = {
 	adminPages: [{ path: "/inquiries", label: "Inquiries", icon: "inbox" }],
 };
 
+const editorGuidePlugin = {
+	id: "piano-editor-guide",
+	version: "0.1.0",
+	entrypoint: "piano-editor-guide",
+	format: "standard",
+	adminPages: [{ path: "/guide", label: "更新ガイド", icon: "book-open" }],
+};
+
 export default defineConfig({
 	output: "server",
 	adapter: onVercel ? vercel({ maxDuration: 60 }) : node({ mode: "standalone" }),
@@ -106,7 +114,7 @@ export default defineConfig({
 				pool: { min: 0, max: onVercel ? 3 : 10 },
 			}),
 			storage,
-			plugins: [inquiriesPlugin, emdashSmtp()],
+			plugins: [inquiriesPlugin, editorGuidePlugin, emdashSmtp()],
 		}),
 	],
 	devToolbar: { enabled: false },
