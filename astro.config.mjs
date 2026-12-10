@@ -65,6 +65,7 @@ const inquiriesPlugin = {
 		inquiries: { indexes: ["status", "kind", "createdAt"] },
 	},
 	adminPages: [{ path: "/inquiries", label: "Inquiries", icon: "inbox" }],
+	adminWidgets: [{ id: "recent-inquiries", title: "お問い合わせ", size: "half" }],
 };
 
 const editorGuidePlugin = {

@@ -16,6 +16,7 @@ const STATIC_PATHS = [
 	"/contact",
 	"/trial",
 	"/privacy",
+	"/guide",
 ];
 
 function escapeXml(value: string): string {

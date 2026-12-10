@@ -222,6 +222,30 @@ async function loadPage(ctx, filter) {
 	};
 }
 
+/** Compact summary for the dashboard; the full page handles status changes. */
+async function loadDashboard(ctx) {
+	const store = ctx.storage[COLLECTION];
+	const [newCount, doneCount, result] = await Promise.all([
+		store.count({ status: "new" }),
+		store.count({ status: "done" }),
+		store.query({ where: { status: "new" }, orderBy: { createdAt: "desc" }, limit: 5 }),
+	]);
+	return {
+		blocks: [
+			{ type: "stats", items: [{ label: "未対応", value: String(newCount) }, { label: "対応済み", value: String(doneCount) }] },
+			...(result.items.length ? result.items.map(({ data }) => ({
+				type: "accordion",
+				label: `${String(data.name || "名前なし")} · ${data.kind === "trial" ? "体験レッスン" : "お問い合わせ"} · ${formatDate(data.createdAt)}`,
+				blocks: [{ type: "fields", fields: [
+					{ label: "メール", value: String(data.email || "—") },
+					{ label: "電話", value: String(data.phone || "—") },
+				] }, ...(data.message ? [{ type: "section", text: String(data.message) }] : [])],
+			})) : [{ type: "context", text: "未対応のお問い合わせはありません。" }]),
+			{ type: "context", text: "最新の未対応のお問い合わせを最大5件表示しています。対応状況の変更やすべてのお問い合わせは、メニューの Inquiries から確認できます。" },
+		],
+	};
+}
+
 /**
  * Flip an inquiry between new and processed.
  * The guarded update makes repeated clicks a no-op instead of a toggle.
@@ -288,6 +312,9 @@ export default {
 		admin: {
 			handler: async (routeCtx, ctx) => {
 				const interaction = isRecord(routeCtx.input) ? routeCtx.input : {};
+				if (interaction.type === "page_load" && interaction.page === "widget:recent-inquiries") {
+					return loadDashboard(ctx);
+				}
 
 				if (interaction.type === "block_action") {
 					const actionId = interaction.action_id;

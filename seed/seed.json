@@ -375,6 +375,11 @@
 				},
 				{
 					"type": "custom",
+					"label": "はじめての方へ",
+					"url": "/beginners"
+				},
+				{
+					"type": "custom",
 					"label": "レッスンと料金",
 					"url": "/lessons"
 				},
@@ -439,6 +444,18 @@
 					"label": "ギャラリー",
 					"url": "/gallery"
 				}
+			]
+		},
+		{
+			"name": "information",
+			"label": "ご案内",
+			"items": [
+				{ "type": "custom", "label": "ブログ", "url": "/blog" },
+				{ "type": "custom", "label": "よくあるご質問", "url": "/faq" },
+				{ "type": "custom", "label": "アクセス", "url": "/access" },
+				{ "type": "custom", "label": "体験レッスン申込", "url": "/trial" },
+				{ "type": "custom", "label": "お問い合わせ", "url": "/contact" },
+				{ "type": "custom", "label": "サイトの使い方", "url": "/guide" }
 			]
 		}
 	],

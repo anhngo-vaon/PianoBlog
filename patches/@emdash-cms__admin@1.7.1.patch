@@ -2,7 +2,37 @@ diff --git a/dist/App-CpdiRFzC.js b/dist/App-CpdiRFzC.js
 index 38cab1af729f7c43e538b8e6c38d5de6ba434922..5a402684d6a595d0b6a6cb8631b71e9ac38cd8cf 100644
 --- a/dist/App-CpdiRFzC.js
 +++ b/dist/App-CpdiRFzC.js
-@@ -87004,6 +87004,14 @@ function Header({ staging = false, basePath }) {
+@@ -62942,8 +62942,9 @@ function Dashboard({ manifest }) {
+ 	});
+ 	const showDashboardData = !isError || stats !== void 0;
+ 	const widgets = dashboardWidgets(manifest);
+-	const mainWidgets = widgets.filter((widget) => widget.size !== "third");
+-	const sideWidgets = widgets.filter((widget) => widget.size === "third");
++	const inquiryWidgets = widgets.filter((widget) => widget.pluginId === "piano-inquiries" && widget.id === "recent-inquiries");
++	const mainWidgets = widgets.filter((widget) => widget.size !== "third" && !inquiryWidgets.includes(widget));
++	const sideWidgets = widgets.filter((widget) => widget.size === "third" && !inquiryWidgets.includes(widget));
+ 	return /* @__PURE__ */ jsxs("div", {
+ 		className: "space-y-6",
+ 		children: [
+@@ -62968,14 +62969,14 @@ function Dashboard({ manifest }) {
+ 			/* @__PURE__ */ jsxs("div", {
+ 				className: cn("grid grid-cols-1 items-start gap-6 xl:grid-cols-3", mainWidgets.length > 0 && "xl:grid-rows-[auto_1fr]"),
+ 				children: [
+-					showDashboardData && /* @__PURE__ */ jsxs("div", {
++					(showDashboardData || inquiryWidgets.length > 0) && /* @__PURE__ */ jsxs("div", {
+ 						className: "min-w-0 space-y-6 xl:col-span-2",
+-						children: [/* @__PURE__ */ jsx(SummaryMetrics, {
++						children: [showDashboardData && /* @__PURE__ */ jsx(SummaryMetrics, {
+ 							stats,
+ 							loading: isLoading,
+ 							loadingCount: (user?.role ?? 0) >= ROLE_ADMIN$10 ? 3 : 2,
+ 							linkCalendar: (user?.role ?? 0) >= ROLE_CONTRIBUTOR$2 && !manifest.admin?.hiddenNavItems?.includes("calendar")
+-						}), /* @__PURE__ */ jsx(RecentActivity, {
++						}), /* @__PURE__ */ jsx(PluginWidgetCards, { widgets: inquiryWidgets }), showDashboardData && /* @__PURE__ */ jsx(RecentActivity, {
+ 							items: stats?.recentItems ?? [],
+ 							loading: isLoading,
+ 							multipleCollections: visibleCollectionEntries(manifest.collections).length > 1
+@@ -87004,6 +87005,14 @@ function Header({ staging = false, basePath }) {
  						}),
  						children: stagingBadge
  					})),
