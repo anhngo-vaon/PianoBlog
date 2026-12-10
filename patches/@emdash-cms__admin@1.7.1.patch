@@ -1,8 +1,51 @@
 diff --git a/dist/App-CpdiRFzC.js b/dist/App-CpdiRFzC.js
-index 38cab1af729f7c43e538b8e6c38d5de6ba434922..5a402684d6a595d0b6a6cb8631b71e9ac38cd8cf 100644
+index 38cab1af729f7c43e538b8e6c38d5de6ba434922..663bdb0b3cb35b0840d880f3dd7b2f326d4d0b8d 100644
 --- a/dist/App-CpdiRFzC.js
 +++ b/dist/App-CpdiRFzC.js
-@@ -62942,8 +62942,9 @@ function Dashboard({ manifest }) {
+@@ -6207,7 +6207,19 @@ function contentUrl(collection, slug, urlPattern, options) {
+ 	const safe = slug.replace(LEADING_SLASHES, "");
+ 	let pattern = urlPattern && applyDateTokens(urlPattern, options?.date);
+ 	if (pattern && options?.id) pattern = pattern.replaceAll("{id}", options.id);
+-	const path = pattern ? pattern.replaceAll("{slug}", safe) : `/${collection}/${safe}`;
++	const sitePaths = {
++		posts: `/blog/${safe}`,
++		about_page: "/about",
++		access_page: "/access",
++		beginners_page: "/beginners",
++		contact_settings: "/contact",
++		faqs: "/faq",
++		gallery: "/gallery",
++		lessons: "/lessons",
++		schedule: "/schedule",
++		school_features: "/about"
++	};
++	const path = sitePaths[collection] ?? (pattern ? pattern.replaceAll("{slug}", safe) : `/${collection}/${safe}`);
+ 	const { locale, i18n, basePath = "" } = options ?? {};
+ 	return `${basePath}${locale && i18n && (locale !== i18n.defaultLocale || i18n.prefixDefaultLocale === true) ? `/${locale}/${path.replace(LEADING_SLASHES, "")}` : path}`;
+ }
+@@ -31493,21 +31505,6 @@ function EditorActions({ collectionLabel, isNew, supportsDrafts, isDirty, isSavi
+ 			disabled: readOnly,
+ 			className: "contents",
+ 			children: [
+-				liveViewUrl && /* @__PURE__ */ jsx(LinkButton, {
+-					href: liveViewUrl,
+-					external: true,
+-					variant: "ghost",
+-					size: "sm",
+-					className: compactBarButtonClassName,
+-					icon: /* @__PURE__ */ jsx(ArrowSquareOut, {}),
+-					children: /* @__PURE__ */ jsx("span", {
+-						className: compactBarLabelClassName,
+-						children: _t6({
+-							id: "I1UtWg",
+-							message: "Live View"
+-						})
+-					})
+-				}),
+ 				!isNew && supportsPreview && /* @__PURE__ */ jsx(PreviewButton, {
+ 					size: "sm",
+ 					variant: "ghost",
+@@ -62942,8 +62939,9 @@ function Dashboard({ manifest }) {
  	});
  	const showDashboardData = !isError || stats !== void 0;
  	const widgets = dashboardWidgets(manifest);
@@ -14,7 +57,7 @@ index 38cab1af729f7c43e538b8e6c38d5de6ba434922..5a402684d6a595d0b6a6cb8631b71e9a
  	return /* @__PURE__ */ jsxs("div", {
  		className: "space-y-6",
  		children: [
-@@ -62968,14 +62969,14 @@ function Dashboard({ manifest }) {
+@@ -62968,14 +62966,14 @@ function Dashboard({ manifest }) {
  			/* @__PURE__ */ jsxs("div", {
  				className: cn("grid grid-cols-1 items-start gap-6 xl:grid-cols-3", mainWidgets.length > 0 && "xl:grid-rows-[auto_1fr]"),
  				children: [
@@ -32,7 +75,7 @@ index 38cab1af729f7c43e538b8e6c38d5de6ba434922..5a402684d6a595d0b6a6cb8631b71e9a
  							items: stats?.recentItems ?? [],
  							loading: isLoading,
  							multipleCollections: visibleCollectionEntries(manifest.collections).length > 1
-@@ -87004,6 +87005,14 @@ function Header({ staging = false, basePath }) {
+@@ -87004,6 +87002,14 @@ function Header({ staging = false, basePath }) {
  						}),
  						children: stagingBadge
  					})),
