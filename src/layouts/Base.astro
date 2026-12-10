@@ -30,16 +30,18 @@ const {
 	isHome = false,
 } = Astro.props;
 
-const [settingsResult, menuResult, footerMenuResult] = await Promise.all([
+const [settingsResult, menuResult, footerMenuResult, infoMenuResult] = await Promise.all([
 	getSiteSettingsWithCacheHint(),
 	getMenuWithCacheHint("primary"),
 	getMenuWithCacheHint("footer"),
+	getMenuWithCacheHint("information"),
 ]);
 
 if (Astro.cache?.enabled) {
 	Astro.cache.set(settingsResult.cacheHint);
 	Astro.cache.set(menuResult.cacheHint);
 	Astro.cache.set(footerMenuResult.cacheHint);
+	Astro.cache.set(infoMenuResult.cacheHint);
 }
 
 const siteTitle = settingsResult.data?.title || "ピアノプライマリー";
@@ -67,17 +69,21 @@ const footerItems = (footerMenuResult.data?.items ?? []).map((item) => ({
 	target: item.target,
 }));
 
-const infoItems = [
+const defaultInfoItems = [
 	{ label: "ブログ", url: "/blog" },
 	{ label: "よくあるご質問", url: "/faq" },
 	{ label: "アクセス", url: "/access" },
 	{ label: "体験レッスン申込", url: "/trial" },
 	{ label: "お問い合わせ", url: "/contact" },
+	{ label: "サイトの使い方", url: "/guide" },
 ];
+const infoItems = infoMenuResult.data
+	? infoMenuResult.data.items.map((item) => ({ label: item.label, url: item.url, target: item.target }))
+	: defaultInfoItems.map((item) => ({ ...item, target: undefined }));
 
 const mobileFooterItems = [
 	...footerItems.map((item) => ({ label: item.label, url: item.url, target: item.target })),
-	...infoItems.map((item) => ({ label: item.label, url: item.url, target: undefined })),
+	...infoItems.map((item) => ({ label: item.label, url: item.url, target: item.target })),
 ];
 
 // Canonical defaults to the current path so every page has one. Pages that
@@ -271,7 +277,7 @@ const year = new Date().getFullYear();
 						{
 							infoItems.map((item) => (
 								<li>
-									<a href={item.url}>{item.label}</a>
+									<a href={item.url} target={item.target} rel={item.target === "_blank" ? "noopener noreferrer" : undefined}>{item.label}</a>
 								</li>
 							))
 						}

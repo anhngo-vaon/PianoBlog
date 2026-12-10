@@ -1,0 +1,111 @@
+---
+import Base from "../layouts/Base.astro";
+import "../styles/theme.css";
+
+const sections = [
+  { number: "01", title: "教室について知る", text: "初めての方に向けて、教室の想いやレッスンの雰囲気をご紹介しています。", label: "はじめての方へ", href: "/beginners" },
+  { number: "02", title: "レッスンを選ぶ", text: "コースの内容や料金をご覧いただけます。曜日や時間はスケジュールをご確認ください。", label: "レッスンと料金", href: "/lessons", extra: { label: "スケジュール", href: "/schedule" } },
+  { number: "03", title: "教室の様子を見る", text: "ブログやギャラリーで、教室の日々の様子やイベントをご紹介しています。", label: "ブログ", href: "/blog", extra: { label: "ギャラリー", href: "/gallery" } },
+  { number: "04", title: "アクセスを確認する", text: "教室への行き方や所在地をご案内しています。お越しになる前にご確認ください。", label: "アクセス", href: "/access" },
+];
+---
+
+<Base title="サイトの使い方" description="ピアノプライマリーのサイトの使い方。レッスンのご案内から体験レッスンのお申し込みまでご紹介します。">
+  <header class="guide-hero">
+    <picture class="guide-hero__staff" aria-hidden="true">
+      <source media="(max-width: 767px)" srcset="/images/design/schedule-staff-sp.svg" />
+      <source media="(max-width: 1199px)" srcset="/images/design/schedule-staff-tab.svg" />
+      <img src="/images/design/schedule-staff-pc.svg" alt="" width="1440" height="120" />
+    </picture>
+    <nav aria-label="パンくずリスト"><a href="/">ホーム</a> ＞ <span aria-current="page">サイトの使い方</span></nav>
+    <h1>サイトの使い方</h1>
+    <p class="guide-hero__description">教室のことを知るところから、体験レッスンのお申し込みまで。<br />気になるところからご覧ください。</p>
+  </header>
+
+  <section class="band guide-section" id="explore" aria-labelledby="explore-title">
+    <div class="frame">
+      <p class="guide-eyebrow">Explore</p>
+      <h2 id="explore-title">知りたいことを探す</h2>
+      <div class="guide-grid">
+        {sections.map((section) => (
+          <article class="guide-card">
+            <span class="guide-card__number">{section.number}</span>
+            <h3>{section.title}</h3>
+            <p>{section.text}</p>
+            <div class="guide-card__links">
+              <a href={section.href}>{section.label} <span aria-hidden="true">→</span></a>
+              {section.extra && <a href={section.extra.href}>{section.extra.label} <span aria-hidden="true">→</span></a>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+
+  <section class="band guide-section guide-help" aria-labelledby="help-title">
+    <div class="frame">
+      <p class="guide-eyebrow">Questions</p>
+      <h2 id="help-title">お困りのときは</h2>
+      <p>レッスンや教室についてのご質問は、よくあるご質問をご覧ください。お問い合わせフォームからもご相談いただけます。</p>
+      <div class="guide-help__links"><a class="btn btn-outline" href="/faq">よくあるご質問</a><a class="btn btn-outline" href="/contact">お問い合わせ</a></div>
+    </div>
+  </section>
+
+  <section class="band guide-section" aria-labelledby="trial-title">
+    <div class="frame guide-trial">
+      <div>
+        <p class="guide-eyebrow">Trial Lesson</p>
+        <h2 id="trial-title">体験レッスンのお申し込み</h2>
+        <p>教室やレッスンの雰囲気を、実際に体験してみませんか。</p>
+        <a class="btn btn-primary" href="/trial">体験レッスンを申し込む</a>
+      </div>
+      <ol class="guide-steps">
+        <li><strong>フォームを開く</strong><span>「体験レッスンを申し込む」からお申し込みページへ進みます。</span></li>
+        <li><strong>必要事項を入力する</strong><span>ご希望のコース、お名前、メールアドレスなどを入力し、個人情報の取扱いをご確認ください。</span></li>
+        <li><strong>送信する</strong><span>入力内容を確認して送信します。送信後は画面に表示されるメッセージをご確認ください。</span></li>
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .guide-hero { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; overflow: hidden; padding: 64px 24px; background: linear-gradient(#fbe7eb, #fffaf5); text-align: center; }
+  .guide-hero > :not(.guide-hero__staff) { position: relative; }
+  .guide-hero__staff { position: absolute; inset: 90px 0 auto; pointer-events: none; }
+  .guide-hero__staff img { display: block; width: 100%; height: 120px; object-fit: cover; }
+  .guide-hero nav { color: #5a4146; font-size: 12px; }
+  .guide-hero__en, .guide-eyebrow { margin: 0; color: #9a7238; font: italic 600 26px var(--font-display); letter-spacing: .06em; }
+  .guide-hero h1 { margin: 0; color: #2e1a1e; font: 800 40px/1.45 var(--font-serif); }
+  .guide-hero__description { margin: 0; color: #5a4146; font-size: 15px; line-height: 1.85; }
+  .guide-section { padding: 72px 0; }
+  .guide-section h2 { margin: 4px 0 28px; color: #2e1a1e; font: 800 28px/1.4 var(--font-serif); }
+  .guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .guide-card { padding: 28px; border: 1px solid rgba(166,71,95,.12); border-radius: 18px; background: #fff; }
+  .guide-card__number { color: #9a7238; font: italic 600 24px/1 var(--font-display); }
+  .guide-card h3 { margin: 12px 0; color: #2e1a1e; font: 700 19px/1.5 var(--font-serif); }
+  .guide-card p { margin: 0 0 20px; color: #5a4146; font-size: 14px; line-height: 1.85; }
+  .guide-card__links, .guide-help__links { display: flex; flex-wrap: wrap; gap: 16px; }
+  .guide-card__links a { color: #a6475f; font-size: 14px; font-weight: 700; }
+  .guide-trial { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .guide-trial > div > p:not(.guide-eyebrow) { margin-bottom: 24px; color: #5a4146; line-height: 1.8; }
+  .guide-steps { display: grid; gap: 22px; margin: 0; padding: 28px 28px 28px 52px; border: 1px solid rgba(166,71,95,.12); border-radius: 18px; background: #fff; }
+  .guide-steps li { padding-left: 8px; }
+  .guide-steps li::marker { color: #a6475f; font-weight: 700; }
+  .guide-steps strong, .guide-steps span { display: block; }
+  .guide-steps strong { color: #2e1a1e; font-family: var(--font-serif); }
+  .guide-steps span { margin-top: 6px; color: #5a4146; font-size: 14px; line-height: 1.8; }
+  .guide-help p:not(.guide-eyebrow) { max-width: 640px; margin-bottom: 24px; color: #5a4146; line-height: 1.8; }
+  @media (max-width: 767px) {
+    .guide-hero { gap: 8px; padding: 32px 16px 36px; }
+    .guide-hero__staff { top: 60px; }
+    .guide-hero__en, .guide-eyebrow { font-size: 20px; }
+    .guide-hero h1 { font-size: 28px; }
+    .guide-hero__description { font-size: 13px; }
+    .guide-section { padding: 40px 0; }
+    .guide-section h2 { font-size: 22px; }
+    .guide-grid, .guide-trial { grid-template-columns: 1fr; }
+    .guide-trial { gap: 32px; }
+    .guide-card { padding: 22px; }
+  }
+</style>
